@@ -1,0 +1,113 @@
+
+<style>
+  @keyframes pulse {0%,100%{opacity:1}50%{opacity:0.5}}
+  .an-label{animation:pulse 1.2s ease-in-out infinite}
+</style>
+<div style="padding:1rem 0">
+  <div style="display:flex;gap:16px;align-items:center;margin-bottom:1rem;flex-wrap:wrap">
+    <label style="font-size:13px;color:var(--color-text-secondary)">Harmonic (n):</label>
+    <input type="range" id="nSlider" min="1" max="5" step="1" value="2" style="flex:1;min-width:120px">
+    <span id="nLabel" style="font-size:14px;font-weight:500;min-width:2ch">2</span>
+    <span style="font-size:12px;color:var(--color-text-secondary)" id="modeLabel">2nd harmonic</span>
+  </div>
+  <canvas id="swCanvas" width="640" height="180" style="width:100%;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)"></canvas>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:2px">Nodes</div>
+      <div style="font-size:20px;font-weight:500" id="nodeCount">3</div>
+    </div>
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:2px">Antinodes</div>
+      <div style="font-size:20px;font-weight:500" id="antinodeCount">2</div>
+    </div>
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:2px">Wavelength (if L=2m)</div>
+      <div style="font-size:20px;font-weight:500" id="wavelengthVal">2.00 m</div>
+    </div>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById('swCanvas');
+const ctx = canvas.getContext('2d');
+const W = 640, H = 180, midY = H/2, amp = 60;
+let n = 2, t = 0, animId;
+const names = ['','1st (fundamental)','2nd','3rd','4th','5th'];
+
+function getColors() {
+  const style = getComputedStyle(document.documentElement);
+  const isDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+  return {
+    bg: isDark ? '#1a1a1a' : '#ffffff',
+    line: isDark ? '#e0e0e0' : '#222222',
+    mid: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+    node: '#E24B4A',
+    antinode: '#EF9F27',
+    wave: isDark ? '#5DCAA5' : '#1D9E75',
+    text: isDark ? '#c2c0b6' : '#444441',
+  };
+}
+
+function draw() {
+  const c = getColors();
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = c.bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = c.mid;
+  ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(W, midY); ctx.stroke();
+
+  const L = W - 40;
+  const x0 = 20;
+
+  ctx.beginPath();
+  ctx.strokeStyle = c.wave;
+  ctx.lineWidth = 2.5;
+  for (let px = 0; px <= L; px++) {
+    const x = px / L;
+    const y = midY - amp * Math.sin(n * Math.PI * x) * Math.cos(t);
+    px === 0 ? ctx.moveTo(x0 + px, y) : ctx.lineTo(x0 + px, y);
+  }
+  ctx.stroke();
+
+  for (let i = 0; i <= n; i++) {
+    const px = x0 + (i / n) * L;
+    ctx.beginPath();
+    ctx.arc(px, midY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = c.node;
+    ctx.fill();
+    ctx.font = '11px sans-serif';
+    ctx.fillStyle = c.text;
+    ctx.textAlign = 'center';
+    ctx.fillText('N', px, midY + 22);
+  }
+
+  for (let i = 0; i < n; i++) {
+    const px = x0 + ((i + 0.5) / n) * L;
+    ctx.beginPath();
+    ctx.arc(px, midY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = c.antinode;
+    ctx.fill();
+    ctx.font = '11px sans-serif';
+    ctx.fillStyle = c.text;
+    ctx.textAlign = 'center';
+    ctx.fillText('AN', px, midY + 22);
+  }
+
+  t += 0.04;
+  animId = requestAnimationFrame(draw);
+}
+
+function update() {
+  n = parseInt(document.getElementById('nSlider').value);
+  document.getElementById('nLabel').textContent = n;
+  document.getElementById('modeLabel').textContent = names[n] + ' harmonic';
+  document.getElementById('nodeCount').textContent = n + 1;
+  document.getElementById('antinodeCount').textContent = n;
+  document.getElementById('wavelengthVal').textContent = (4 / n).toFixed(2) + ' m';
+}
+
+document.getElementById('nSlider').addEventListener('input', update);
+update();
+cancelAnimationFrame(animId);
+draw();
+</script>
