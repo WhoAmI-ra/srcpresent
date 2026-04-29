@@ -1,1014 +1,1348 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Standing Waves & Resonance - Interactive Suite</title>
-    <style>
-        :root {
-            --color-node: #E24B4A;
-            --color-antinode: #EF9F27;
-            --color-wave-light: #5DCAA5;
-            --color-wave-dark: #1D9E75;
-            --color-bg: #ffffff;
-            --color-bg-secondary: #f5f5f5;
-            --color-text: #222222;
-            --color-text-secondary: #666666;
-            --color-border: rgba(0,0,0,0.1);
-            --border-radius-md: 12px;
-            --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --color-bg: #1a1a1a;
-                --color-bg-secondary: #2d2d2d;
-                --color-text: #e0e0e0;
-                --color-text-secondary: #a0a0a0;
-                --color-border: rgba(255,255,255,0.1);
-            }
-        }
-
-        body {
-            font-family: var(--font-sans);
-            background-color: var(--color-bg);
-            color: var(--color-text);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            line-height: 1.6;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 40px;
-            max-width: 800px;
-        }
-
-        h1 { margin-bottom: 10px; }
-        p.subtitle { color: var(--color-text-secondary); margin-top: 0; }
-
-        .container {
-            width: 100%;
-            max-width: 1000px;
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 40px;
-        }
-
-        .visual-card {
-            background: var(--color-bg);
-            border: 1px solid var(--color-border);
-            border-radius: var(--border-radius-md);
-            padding: 24px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
-
-        .visual-header {
-            margin-bottom: 20px;
-        }
-
-        .visual-title {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin: 0 0 8px 0;
-        }
-
-        .visual-description {
-            font-size: 0.9rem;
-            color: var(--color-text-secondary);
-            margin: 0;
-        }
-
-        .controls {
-            display: flex;
-            gap: 16px;
-            align-items: center;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-            background: var(--color-bg-secondary);
-            padding: 12px;
-            border-radius: 8px;
-        }
-
-        .control-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        label {
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--color-text-secondary);
-        }
-
-        input[type="range"] {
-            cursor: pointer;
-        }
-
-        canvas {
-            width: 100%;
-            height: auto;
-            border-radius: 8px;
-            border: 1px solid var(--color-border);
-            background: var(--color-bg);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 12px;
-            margin-top: 16px;
-        }
-
-        .stat-item {
-            background: var(--color-bg-secondary);
-            padding: 12px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .stat-label {
-            font-size: 11px;
-            color: var(--color-text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 4px;
-        }
-
-        .stat-value {
-            font-size: 18px;
-            font-weight: 600;
-        }
-
-        button {
-            padding: 8px 16px;
-            border-radius: 6px;
-            border: none;
-            background: var(--color-wave-dark);
-            color: white;
-            cursor: pointer;
-            font-weight: 500;
-            transition: opacity 0.2s;
-        }
-
-        button:hover {
-            opacity: 0.9;
-        }
-
-        button.secondary {
-            background: var(--color-bg-secondary);
-            color: var(--color-text);
-            border: 1px solid var(--color-border);
-        }
-
-        .formula {
-            font-family: 'Cambria Math', 'Times New Roman', serif;
-            font-style: italic;
-            font-size: 1.1em;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
-        }
-
-        .pulse { animation: pulse 2s infinite ease-in-out; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standing Waves & Resonance — Visual Suite</title>
+<style>
+  :root {
+    --color-background: #ffffff;
+    --color-background-secondary: #f4f3ee;
+    --color-background-tertiary: #ebe9e0;
+    --color-text: #222222;
+    --color-text-secondary: #6b6960;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --border-radius-md: 8px;
+    --border-radius-sm: 4px;
+    --node: #E24B4A;
+    --antinode: #EF9F27;
+    --wave: #1D9E75;
+    --wave-alt: #5DCAA5;
+    --blue: #3A7BD5;
+    --red: #C8392E;
+    --accent: #1D9E75;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background: #1a1a1a;
+      --color-background-secondary: #232323;
+      --color-background-tertiary: #2c2c2c;
+      --color-text: #e7e5dc;
+      --color-text-secondary: #b1afa6;
+      --color-border-tertiary: rgba(255,255,255,0.14);
+      --wave: #5DCAA5;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .page { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.005em; }
+  .lede { color: var(--color-text-secondary); margin: 0 0 28px; }
+  .toc {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 14px 16px;
+    margin-bottom: 32px;
+    font-size: 13px;
+  }
+  .toc ol { margin: 6px 0 0; padding-left: 22px; }
+  .toc li { margin-bottom: 2px; }
+  .toc a { color: var(--color-text); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  section.viz {
+    border-top: 0.5px solid var(--color-border-tertiary);
+    padding: 28px 0 8px;
+  }
+  .caption { font-size: 13px; color: var(--color-text-secondary); margin: 0 0 16px; }
+  canvas, svg.viz-svg {
+    width: 100%;
+    background: var(--color-background);
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    display: block;
+  }
+  .controls {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .controls label { font-size: 13px; color: var(--color-text-secondary); }
+  .controls input[type=range] { flex: 1; min-width: 100px; max-width: 260px; }
+  .btn {
+    background: var(--color-background-secondary);
+    color: var(--color-text);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-sm);
+    padding: 6px 12px;
+    font: inherit; font-size: 12px;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--color-background-tertiary); }
+  .btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px; margin-top: 12px;
+  }
+  .stat {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 10px 12px;
+  }
+  .stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; }
+  .stat-value { font-size: 18px; font-weight: 500; }
+  .pill {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 999px; background: var(--color-background-tertiary); color: var(--color-text-secondary);
+    margin-right: 6px;
+  }
+  .pill.node { background: var(--node); color: #fff; }
+  .pill.antinode { background: var(--antinode); color: #1a1a1a; }
+  .pill.blue { background: var(--blue); color: #fff; }
+  .pill.red { background: var(--red); color: #fff; }
+  .pill.wave { background: var(--wave); color: #fff; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  .callout {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 10px 12px;
+    font-size: 12.5px; color: var(--color-text-secondary);
+    margin-top: 12px;
+  }
+  .callout strong { color: var(--color-text); }
+  .formula {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-sm);
+    padding: 2px 6px;
+    font-size: 13px;
+  }
+  table.harm { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+  table.harm th, table.harm td {
+    padding: 6px 8px; text-align: left;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  table.harm th { font-weight: 500; color: var(--color-text-secondary); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  table.harm tr.active td { background: var(--color-background-secondary); }
+  table.harm tr { cursor: pointer; }
+  .cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 14px;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+  .card h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+  .card p { margin: 0; font-size: 12.5px; color: var(--color-text-secondary); }
+  .card svg { width: 100%; height: 90px; margin-bottom: 8px; display: block; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+  }
+  .shake { animation: shake 0.4s ease-in-out; }
+  .flash-red { box-shadow: 0 0 0 2px var(--red); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+</style>
 </head>
 <body>
+<div class="page">
 
-<header>
-    <h1>Standing Waves & Resonance</h1>
-    <p class="subtitle">Interactive Physics Visual Suite — OpenStax University Physics Vol. 1, Section 16.6</p>
-</header>
+<h1>Standing Waves &amp; Resonance — Visual Suite</h1>
+<p class="lede">Interactive companion visuals for OpenStax University Physics Vol.&nbsp;1, §16.6.</p>
 
-<div class="container">
-    <!-- Visual 1 -->
-    <section id="v1" class="visual-card">
-        <div class="visual-header">
-            <h2 class="visual-title">1. Superposition Builder</h2>
-            <p class="visual-description">Two traveling waves interfering to form a standing wave.</p>
-        </div>
-        <div class="controls">
-            <button id="v1-play">Pause</button>
-            <div class="control-group">
-                <label>Time Scrubber:</label>
-                <input type="range" id="v1-time" min="0" max="6.28" step="0.01" value="0" style="width: 200px;">
-            </div>
-            <div id="v1-phase-label" style="font-size: 13px; font-weight: 500;">t = 0 (Constructive)</div>
-        </div>
-        <canvas id="v1-canvas" width="800" height="400"></canvas>
-    </section>
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#v1">Two traveling waves forming a standing wave</a></li>
+    <li><a href="#v2">Node &amp; antinode position calculator</a></li>
+    <li><a href="#v3">Harmonic series on a fixed-fixed string</a></li>
+    <li><a href="#v4">Lab setup: vibrator &middot; string &middot; pulley &middot; mass</a></li>
+    <li><a href="#v5">Boundary conditions: node-node vs antinode-antinode</a></li>
+    <li><a href="#v6">Impossible-mode explainer</a></li>
+    <li><a href="#v7">Frequency calculator (Worked Example 16.7)</a></li>
+    <li><a href="#v8">Resonance: driving frequency vs normal mode</a></li>
+    <li><a href="#v9">Wavelength measurement methods</a></li>
+    <li><a href="#v10">Real-world resonance examples</a></li>
+  </ol>
+</nav>
 
-    <!-- Visual 2 -->
-    <section id="v2" class="visual-card">
-        <div class="visual-header">
-            <h2 class="visual-title">2. Node & Antinode Calculator</h2>
-            <p class="visual-description">Visualizing exact positions based on wavelength λ.</p>
-        </div>
-        <div class="controls">
-            <div class="control-group">
-                <label>Wavelength (λ):</label>
-                <input type="range" id="v2-lambda" min="0.5" max="4" step="0.1" value="2">
-                <span id="v2-lambda-val">2.0m</span>
-            </div>
-        </div>
-        <canvas id="v2-canvas" width="800" height="200"></canvas>
-    </section>
+<!-- =================================================================== -->
+<!-- VISUAL 1 — Two traveling waves forming a standing wave              -->
+<!-- =================================================================== -->
+<section class="viz" id="v1">
+  <h2>1. Two traveling waves forming a standing wave</h2>
+  <p class="caption">Superposition: a right-moving wave and a left-moving wave of equal amplitude and frequency add to a standing wave.</p>
+  <div class="controls">
+    <button class="btn" id="v1Toggle">Pause</button>
+    <label>Time (t/T):</label>
+    <input type="range" id="v1Time" min="0" max="1000" value="0" step="1">
+    <span class="num" id="v1TimeLabel">0.00</span>
+  </div>
+  <canvas id="v1Canvas" width="840" height="400"></canvas>
+  <div class="row" style="margin-top:8px;font-size:12.5px">
+    <span><span class="pill blue">y₁</span> A sin(kx − ωt)</span>
+    <span><span class="pill red">y₂</span> A sin(kx + ωt)</span>
+    <span><span class="pill wave">y</span> 2A sin(kx) cos(ωt)</span>
+  </div>
+  <div class="callout">
+    At <strong>t = 0</strong> and <strong>t = T/2</strong> the two traveling waves align — the resultant has its maximum amplitude (constructive).
+    At <strong>t = T/4</strong> and <strong>t = 3T/4</strong> the waves are exactly opposite — the resultant is momentarily flat (destructive).
+  </div>
+</section>
 
-    <!-- Visual 3 -->
-    <section id="v3" class="visual-card">
-        <div class="visual-header">
-            <h2 class="visual-title">3. Harmonic Series (Fixed-Fixed)</h2>
-            <p class="visual-description">The first 6 normal modes of a vibrating string.</p>
-        </div>
-        <div class="controls">
-            <div class="control-group">
-                <label>Active Mode (n):</label>
-                <input type="range" id="v3-n" min="1" max="6" step="1" value="1">
-                <span id="v3-n-val">n=1</span>
-            </div>
-            <div id="v3-formula" class="formula" style="margin-left: auto;">λ₁ = 2L/1, f₁ = v/2L</div>
-        </div>
-        <div id="v3-container" style="display: grid; gap: 10px;">
-            <!-- Will be populated by JS -->
-        </div>
-        <div id="v3-spectrum" style="margin-top: 24px; height: 100px; position: relative;">
-            <label style="position: absolute; top: -20px;">Frequency Spectrum</label>
-            <!-- Spectrum bars here -->
-        </div>
-    </section>
+<!-- =================================================================== -->
+<!-- VISUAL 2 — Node & antinode position calculator                       -->
+<!-- =================================================================== -->
+<section class="viz" id="v2">
+  <h2>2. Node &amp; antinode position calculator</h2>
+  <p class="caption">Nodes sit every λ/2; antinodes sit every λ/2 too, but offset by λ/4. Move the slider to rescale.</p>
+  <div class="controls">
+    <label>Wavelength λ:</label>
+    <input type="range" id="v2Lambda" min="50" max="400" value="200" step="5">
+    <span class="num" id="v2LambdaLabel">2.00 m</span>
+  </div>
+  <canvas id="v2Canvas" width="840" height="220"></canvas>
+  <div class="row" style="margin-top:8px;font-size:12.5px">
+    <span><span class="pill node">N</span> nodes at x = nλ/2 &nbsp; (n = 0, 1, 2, …)</span>
+    <span><span class="pill antinode">AN</span> antinodes at x = nλ/4 &nbsp; (n = 1, 3, 5, …)</span>
+  </div>
+</section>
 
-    <!-- Visual 4 -->
-    <section id="v4" class="visual-card">
-        <div class="visual-header">
-            <h2 class="visual-title">4. Boundary Conditions</h2>
-            <p class="visual-description">Comparing Fixed-Fixed vs. Free-Free boundary conditions.</p>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-            <div>
-                <h3 style="font-size: 1rem; text-align: center;">Fixed-Fixed (String)</h3>
-                <canvas id="v4-canvas-fixed" width="400" height="200"></canvas>
-                <p style="font-size: 0.8rem; text-align: center;">Nodes at both ends</p>
-            </div>
-            <div>
-                <h3 style="font-size: 1rem; text-align: center;">Free-Free (Rod)</h3>
-                <canvas id="v4-canvas-free" width="400" height="200"></canvas>
-                <p style="font-size: 0.8rem; text-align: center;">Antinodes at both ends</p>
-            </div>
-        </div>
-    </section>
+<!-- =================================================================== -->
+<!-- VISUAL 3 — Harmonic series on a fixed-fixed string                   -->
+<!-- =================================================================== -->
+<section class="viz" id="v3">
+  <h2>3. Harmonic series on a fixed-fixed string</h2>
+  <p class="caption">All six modes simultaneously, with live formulas and a frequency spectrum below.</p>
+  <div class="controls">
+    <label>Length L:</label>
+    <input type="range" id="v3L" min="50" max="400" value="200" step="5">
+    <span class="num" id="v3LLabel">2.00 m</span>
+    <label>Speed v:</label>
+    <input type="range" id="v3V" min="50" max="400" value="180" step="5">
+    <span class="num" id="v3VLabel">180 m/s</span>
+    <button class="btn" id="v3Toggle">Pause</button>
+  </div>
+  <canvas id="v3Canvas" width="840" height="540"></canvas>
+  <div class="callout">
+    <strong>λₙ = 2L/n</strong> &nbsp;and&nbsp; <strong>fₙ = nv/(2L)</strong>. Each mode is the fundamental times an integer.
+  </div>
+  <canvas id="v3Spectrum" width="840" height="160" style="margin-top:12px"></canvas>
+</section>
 
-    <!-- Visual 5 -->
-    <section id="v5" class="visual-card">
-        <div class="visual-header">
-            <h2 class="visual-title">5. Impossible Mode Explainer</h2>
-            <p class="visual-description">Why certain wave patterns cannot exist on a fixed string.</p>
-        </div>
-        <div class="controls">
-            <button id="v5-toggle-valid" class="secondary">Show Valid Mode</button>
-            <button id="v5-toggle-invalid" class="secondary">Show Invalid Mode</button>
-        </div>
-        <canvas id="v5-canvas" width="800" height="200"></canvas>
-        <div id="v5-feedback" style="margin-top: 10px; font-weight: 600; text-align: center; min-height: 1.5em;"></div>
-    </section>
+<!-- =================================================================== -->
+<!-- VISUAL 4 — Lab setup diagram                                         -->
+<!-- =================================================================== -->
+<section class="viz" id="v4">
+  <h2>4. Lab setup: vibrator &middot; string &middot; pulley &middot; mass</h2>
+  <p class="caption">Adjust string length and hanging mass; tension and wave speed update live.</p>
+  <div class="controls">
+    <label>L:</label>
+    <input type="range" id="v4L" min="60" max="300" value="200" step="5">
+    <span class="num" id="v4LLabel">2.00 m</span>
+    <label>m:</label>
+    <input type="range" id="v4M" min="1" max="50" value="20" step="1">
+    <span class="num" id="v4MLabel">2.0 kg</span>
+    <label>μ:</label>
+    <input type="range" id="v4Mu" min="2" max="60" value="6" step="1">
+    <span class="num" id="v4MuLabel">0.006 kg/m</span>
+  </div>
+  <svg class="viz-svg" id="v4Svg" viewBox="0 0 840 280" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Tension F<sub>T</sub> = mg</div><div class="stat-value num" id="v4FT">19.6 N</div></div>
+    <div class="stat"><div class="stat-label">Wave speed v = √(F<sub>T</sub>/μ)</div><div class="stat-value num" id="v4Speed">57.2 m/s</div></div>
+    <div class="stat"><div class="stat-label">Fundamental f₁ = v/(2L)</div><div class="stat-value num" id="v4F1">14.30 Hz</div></div>
+  </div>
+</section>
 
-    <!-- Visual 6 -->
-    <section id="v6" class="visual-card">
-        <div class="visual-header">
-            <h2 class="visual-title">6. Interactive Frequency Calculator</h2>
-            <p class="visual-description">Worked Example 16.7: Wave speed and harmonics.</p>
-        </div>
-        <div class="controls">
-            <div class="control-group">
-                <label>L (m):</label>
-                <input type="number" id="v6-L" value="2" step="0.1" style="width: 60px;">
-            </div>
-            <div class="control-group">
-                <label>m (kg):</label>
-                <input type="number" id="v6-m" value="2" step="0.1" style="width: 60px;">
-            </div>
-            <div class="control-group">
-                <label>μ (kg/m):</label>
-                <input type="number" id="v6-mu" value="0.006" step="0.001" style="width: 80px;">
-            </div>
-        </div>
-        <div class="stats-grid">
-            <div class="stat-item">
-                <div class="stat-label">Wave Speed (v)</div>
-                <div id="v6-v-val" class="stat-value">--</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-label">Fundamental f₁</div>
-                <div id="v6-f1-val" class="stat-value">--</div>
-            </div>
-        </div>
-        <div style="margin-top: 20px;">
-            <label>Select Harmonic to Animate:</label>
-            <select id="v6-n-select" style="padding: 4px 8px; border-radius: 4px;">
-                <option value="1">n = 1 (Fundamental)</option>
-                <option value="2">n = 2</option>
-                <option value="3">n = 3</option>
-                <option value="4">n = 4</option>
-                <option value="5">n = 5</option>
-            </select>
-        </div>
-        <canvas id="v6-canvas" width="800" height="150" style="margin-top: 10px;"></canvas>
-        <table style="width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 0.9rem;">
-            <thead>
-                <tr style="border-bottom: 2px solid var(--color-border);">
-                    <th style="text-align: left; padding: 8px;">n</th>
-                    <th style="text-align: left; padding: 8px;">Harmonic</th>
-                    <th style="text-align: left; padding: 8px;">λₙ (m)</th>
-                    <th style="text-align: left; padding: 8px;">fₙ (Hz)</th>
-                </tr>
-            </thead>
-            <tbody id="v6-table-body"></tbody>
-        </table>
-    </section>
+<!-- =================================================================== -->
+<!-- VISUAL 5 — Boundary conditions comparison                            -->
+<!-- =================================================================== -->
+<section class="viz" id="v5">
+  <h2>5. Boundary conditions: node-node vs antinode-antinode</h2>
+  <p class="caption">A fixed-fixed string forces nodes at the ends. A free-free rod (supported at the quarter points) forces antinodes at the ends.</p>
+  <div class="controls">
+    <label>Mode n:</label>
+    <button class="btn active" data-v5n="1">n = 1</button>
+    <button class="btn" data-v5n="2">n = 2</button>
+    <button class="btn" id="v5Toggle">Pause</button>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div style="font-size:12.5px;margin-bottom:6px;color:var(--color-text-secondary)">Fixed-fixed string (e.g. violin)</div>
+      <canvas id="v5LeftCanvas" width="420" height="200"></canvas>
+    </div>
+    <div>
+      <div style="font-size:12.5px;margin-bottom:6px;color:var(--color-text-secondary)">Free-free rod, supported at L/4 and 3L/4</div>
+      <canvas id="v5RightCanvas" width="420" height="200"></canvas>
+    </div>
+  </div>
+  <div class="callout">
+    Fixed ends cannot move — they must be <strong>nodes</strong>. Free ends are unconstrained — they oscillate maximally as <strong>antinodes</strong>. The supports on the rod sit at the natural nodes of its fundamental mode, so the bar can ring freely at its ends.
+  </div>
+</section>
 
-    <!-- Visual 7 -->
-    <section id="v7" class="visual-card">
-        <div class="visual-header">
-            <h2 class="visual-title">7. Resonance Concept Explainer</h2>
-            <p class="visual-description">Driving frequency matching a normal mode.</p>
-        </div>
-        <div class="controls">
-            <div class="control-group" style="flex: 1;">
-                <label>Driving Frequency:</label>
-                <input type="range" id="v7-freq" min="10" max="100" step="0.1" value="20" style="width: 100%;">
-            </div>
-            <div id="v7-freq-val" style="font-weight: 600; min-width: 60px;">20.0 Hz</div>
-        </div>
-        <canvas id="v7-canvas-graph" width="800" height="100" style="margin-bottom: 10px;"></canvas>
-        <canvas id="v7-canvas-wave" width="800" height="150"></canvas>
-        <div id="v7-status" style="text-align: center; margin-top: 10px; font-weight: 600;">Off-resonance</div>
-    </section>
+<!-- =================================================================== -->
+<!-- VISUAL 6 — Impossible mode                                           -->
+<!-- =================================================================== -->
+<section class="viz" id="v6">
+  <h2>6. Impossible-mode explainer</h2>
+  <p class="caption">A fixed-fixed string requires a node at each end. Click each example to test it against that boundary condition.</p>
+  <div class="controls">
+    <button class="btn active" id="v6Valid">Valid (node-node)</button>
+    <button class="btn" id="v6Invalid">Invalid (node-antinode)</button>
+  </div>
+  <canvas id="v6Canvas" width="840" height="200"></canvas>
+  <div class="callout" id="v6Msg"><strong>✅ Valid mode.</strong> Both ends are nodes (y = 0 at x = 0 and x = L). This is allowed.</div>
+</section>
 
-    <!-- Visual 8 -->
-    <section id="v8" class="visual-card">
-        <div class="visual-header">
-            <h2 class="visual-title">8. Wavelength Measurement Methods</h2>
-            <p class="visual-description">Different ways to measure the same wavelength.</p>
-        </div>
-        <div class="controls">
-            <button id="v8-method-a" class="secondary">Method A: Zero-Crossings</button>
-            <button id="v8-method-b" class="secondary">Method B: Crest-to-Crest</button>
-        </div>
-        <canvas id="v8-canvas" width="800" height="200"></canvas>
-        <p id="v8-explanation" style="font-size: 0.9rem; font-style: italic; text-align: center; margin-top: 10px;"></p>
-    </section>
+<!-- =================================================================== -->
+<!-- VISUAL 7 — Frequency calculator (Worked Example 16.7)                -->
+<!-- =================================================================== -->
+<section class="viz" id="v7">
+  <h2>7. Frequency calculator (Worked Example 16.7)</h2>
+  <p class="caption">Live numbers for the textbook setup. Click a row to animate that harmonic.</p>
+  <div class="controls">
+    <label>L (m):</label>
+    <input type="range" id="v7L" min="50" max="500" value="200" step="5">
+    <span class="num" id="v7LLabel">2.00</span>
+    <label>m (kg):</label>
+    <input type="range" id="v7M" min="2" max="100" value="20" step="1">
+    <span class="num" id="v7MLabel">2.0</span>
+    <label>μ (kg/m):</label>
+    <input type="range" id="v7Mu" min="2" max="60" value="6" step="1">
+    <span class="num" id="v7MuLabel">0.006</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Tension F<sub>T</sub> = mg</div><div class="stat-value num" id="v7FT">19.6 N</div></div>
+    <div class="stat"><div class="stat-label">Wave speed v</div><div class="stat-value num" id="v7Speed">57.2 m/s</div></div>
+    <div class="stat"><div class="stat-label">Selected harmonic</div><div class="stat-value num" id="v7Sel">n = 1</div></div>
+  </div>
+  <table class="harm" id="v7Table">
+    <thead><tr><th>n</th><th>λₙ (m)</th><th>fₙ (Hz)</th><th>Mode</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <canvas id="v7Canvas" width="840" height="170" style="margin-top:12px"></canvas>
+</section>
 
-    <!-- Visual 9 -->
-    <section id="v9" class="visual-card">
-        <div class="visual-header">
-            <h2 class="visual-title">9. Real-World Resonance Examples</h2>
-            <p class="visual-description">Applications of standing waves and resonance in life.</p>
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
-            <div class="stat-item" style="text-align: left;">
-                <h4 style="margin: 0 0 8px 0;">🎻 Musical Instruments</h4>
-                <p style="font-size: 0.8rem; margin: 0;">Strings fixed at both ends create harmonics that define the instrument's timbre.</p>
-            </div>
-            <div class="stat-item" style="text-align: left;">
-                <h4 style="margin: 0 0 8px 0;">🥛 Milk on a Fan</h4>
-                <p style="font-size: 0.8rem; margin: 0;">Vibrations create 2D circular standing waves, forming concentric ring patterns.</p>
-            </div>
-            <div class="stat-item" style="text-align: left;">
-                <h4 style="margin: 0 0 8px 0;">🏢 Earthquake Resonance</h4>
-                <p style="font-size: 0.8rem; margin: 0;">Buildings of specific heights resonate with seismic waves, causing massive sway.</p>
-            </div>
-            <div class="stat-item" style="text-align: left;">
-                <h4 style="margin: 0 0 8px 0;">🏟️ Large Span Roofs</h4>
-                <p style="font-size: 0.8rem; margin: 0;">Stadium or church roofs can resonate at low frequencies, requiring damping systems.</p>
-            </div>
-        </div>
-    </section>
+<!-- =================================================================== -->
+<!-- VISUAL 8 — Resonance                                                 -->
+<!-- =================================================================== -->
+<section class="viz" id="v8">
+  <h2>8. Resonance: driving frequency vs normal mode</h2>
+  <p class="caption">Drag the marker. Near a resonance peak (f₁, 2f₁, 3f₁, 4f₁) the standing-wave response below becomes large and clean.</p>
+  <canvas id="v8Spectrum" width="840" height="160"></canvas>
+  <canvas id="v8Wave" width="840" height="180" style="margin-top:8px"></canvas>
+  <div class="row" style="margin-top:8px;font-size:12.5px">
+    <span>Driving f = <span class="num" id="v8FLabel">100</span> Hz</span>
+    <span>Response amplitude: <span class="num" id="v8AmpLabel">—</span></span>
+    <span id="v8State" class="pill">off-resonance</span>
+  </div>
+  <div class="callout">At resonance → large-amplitude standing wave; off-resonance → small, choppy response.</div>
+</section>
+
+<!-- =================================================================== -->
+<!-- VISUAL 9 — Wavelength measurement methods                            -->
+<!-- =================================================================== -->
+<section class="viz" id="v9">
+  <h2>9. Wavelength measurement methods</h2>
+  <p class="caption">Two valid ways to measure the same wavelength.</p>
+  <div class="controls">
+    <button class="btn active" id="v9MethodA">A — between zero-crossings (positive slope)</button>
+    <button class="btn" id="v9MethodB">B — between adjacent crests</button>
+    <button class="btn active" id="v9Both" style="margin-left:auto">Show both</button>
+  </div>
+  <canvas id="v9Canvas" width="840" height="220"></canvas>
+  <div class="callout"><strong>Wavelength</strong> = the distance between any two nearest identical points on the wave.</div>
+</section>
+
+<!-- =================================================================== -->
+<!-- VISUAL 10 — Real-world resonance                                     -->
+<!-- =================================================================== -->
+<section class="viz" id="v10">
+  <h2>10. Real-world resonance examples</h2>
+  <p class="caption">Where these ideas show up beyond the lab.</p>
+  <div class="cards">
+    <div class="card">
+      <svg viewBox="0 0 200 90"><defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8B5A2B"/><stop offset="1" stop-color="#5C3A1E"/></linearGradient></defs>
+        <rect x="20" y="20" width="160" height="50" rx="6" fill="url(#g1)"/>
+        <circle cx="60" cy="45" r="14" fill="#1a1a1a"/>
+        <line x1="20" y1="35" x2="180" y2="35" stroke="#EFE3C9" stroke-width="0.7"/>
+        <line x1="20" y1="40" x2="180" y2="40" stroke="#EFE3C9" stroke-width="0.7"/>
+        <line x1="20" y1="45" x2="180" y2="45" stroke="#EFE3C9" stroke-width="0.7"/>
+        <line x1="20" y1="50" x2="180" y2="50" stroke="#EFE3C9" stroke-width="0.7"/>
+        <line x1="20" y1="55" x2="180" y2="55" stroke="#EFE3C9" stroke-width="0.7"/>
+      </svg>
+      <h3>Stringed instruments</h3>
+      <p>Strings fixed at both ends sustain only the harmonic series fₙ = nv/(2L); their mix sets the timbre.</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 200 90">
+        <ellipse cx="100" cy="48" rx="80" ry="30" fill="#E7F2EE" stroke="#1D9E75" stroke-width="0.6"/>
+        <ellipse cx="100" cy="48" rx="60" ry="22" fill="none" stroke="#1D9E75" stroke-width="0.8"/>
+        <ellipse cx="100" cy="48" rx="40" ry="14" fill="none" stroke="#1D9E75" stroke-width="0.9"/>
+        <ellipse cx="100" cy="48" rx="20" ry="7" fill="none" stroke="#1D9E75" stroke-width="1.0"/>
+        <circle cx="100" cy="48" r="3" fill="#1D9E75"/>
+      </svg>
+      <h3>Milk on a fan</h3>
+      <p>Vibration drives concentric standing waves on the fluid surface — a 2D analogue of strings on a string.</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 200 90">
+        <rect x="20" y="20" width="20" height="60" fill="#888"/>
+        <rect x="60" y="10" width="22" height="70" fill="#C8392E"/>
+        <rect x="100" y="32" width="18" height="48" fill="#888"/>
+        <rect x="135" y="22" width="20" height="58" fill="#888"/>
+        <path d="M70 10 q-6 12 0 24 q6 12 0 24 q-6 12 0 22" fill="none" stroke="#EF9F27" stroke-width="1.5"/>
+        <line x1="0" y1="80" x2="200" y2="80" stroke="#444" stroke-width="1"/>
+      </svg>
+      <h3>Earthquakes &amp; building height</h3>
+      <p>A building whose natural frequency matches the quake's drives big oscillations — its neighbours, tuned differently, may sit out the same shake.</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 200 90">
+        <path d="M10 70 q90 -65 180 0" fill="#E7F2EE" stroke="#1D9E75" stroke-width="1"/>
+        <path d="M10 70 q90 -45 180 0" fill="none" stroke="#5DCAA5" stroke-width="0.7" stroke-dasharray="3 3"/>
+        <line x1="0" y1="70" x2="200" y2="70" stroke="#444" stroke-width="1"/>
+        <rect x="20" y="60" width="160" height="10" fill="#999"/>
+      </svg>
+      <h3>Long-span roofs</h3>
+      <p>Gymnasium and church roofs span wide enough that their fundamental matches typical seismic frequencies — an engineering concern.</p>
+    </div>
+  </div>
+</section>
+
 </div>
 
 <script>
-    // SHARED UTILITIES
-    const getColors = () => {
-        const style = getComputedStyle(document.documentElement);
-        const isDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
-        return {
-            bg: style.getPropertyValue('--color-bg').trim(),
-            bgSecondary: style.getPropertyValue('--color-bg-secondary').trim(),
-            text: style.getPropertyValue('--color-text').trim(),
-            textSecondary: style.getPropertyValue('--color-text-secondary').trim(),
-            border: style.getPropertyValue('--color-border').trim(),
-            node: style.getPropertyValue('--color-node').trim(),
-            antinode: style.getPropertyValue('--color-antinode').trim(),
-            wave: isDark ? style.getPropertyValue('--color-wave-light').trim() : style.getPropertyValue('--color-wave-dark').trim(),
-        };
-    };
-
-    // --- VISUAL 1: Superposition Builder ---
-    (function() {
-        const canvas = document.getElementById('v1-canvas');
-        const ctx = canvas.getContext('2d');
-        const playBtn = document.getElementById('v1-play');
-        const timeSlider = document.getElementById('v1-time');
-        const phaseLabel = document.getElementById('v1-phase-label');
-        
-        let t = 0;
-        let playing = true;
-        const W = canvas.width, H = canvas.height;
-        const margin = 40;
-        const laneH = (H - margin * 2) / 3;
-
-        function draw() {
-            const colors = getColors();
-            ctx.clearRect(0, 0, W, H);
-            
-            const A = laneH * 0.35;
-            const k = (2 * Math.PI) / (W - margin * 2);
-            const omega = 1;
-
-            // Lane 1: Blue Wave (+x)
-            drawWaveLane(margin, margin + laneH/2, "y₁ = A sin(kx - ωt)", "#4A90E2", (x) => A * Math.sin(k * (x - margin) - omega * t));
-            
-            // Lane 2: Red Wave (-x)
-            drawWaveLane(margin, margin + laneH * 1.5, "y₂ = A sin(kx + ωt)", "#E24B4A", (x) => A * Math.sin(k * (x - margin) + omega * t));
-            
-            // Lane 3: Resultant (Black/White)
-            drawWaveLane(margin, margin + laneH * 2.5, "y = [2A sin(kx)] cos(ωt)", colors.text, (x) => 2 * A * Math.sin(k * (x - margin)) * Math.cos(omega * t));
-
-            // Interference Indicators
-            const cosT = Math.cos(omega * t);
-            if (Math.abs(cosT) > 0.95) {
-                phaseLabel.textContent = `t ≈ ${cosT > 0 ? '0' : 'π/ω'} (Constructive Interference)`;
-                phaseLabel.style.color = colors.wave;
-            } else if (Math.abs(cosT) < 0.05) {
-                phaseLabel.textContent = `t ≈ π/2ω (Destructive Interference)`;
-                phaseLabel.style.color = colors.node;
-            } else {
-                phaseLabel.textContent = `t = ${t.toFixed(2)}`;
-                phaseLabel.style.color = colors.textSecondary;
-            }
-
-            if (playing) {
-                t += 0.03;
-                if (t > Math.PI * 2) t -= Math.PI * 2;
-                timeSlider.value = t;
-            }
-            requestAnimationFrame(draw);
-        }
-
-        function drawWaveLane(x0, y0, label, color, waveFn) {
-            const colors = getColors();
-            ctx.strokeStyle = colors.border;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(x0, y0);
-            ctx.lineTo(W - margin, y0);
-            ctx.stroke();
-
-            ctx.fillStyle = colors.textSecondary;
-            ctx.font = "12px sans-serif";
-            ctx.fillText(label, x0, y0 - laneH/2 + 15);
-
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            for (let x = x0; x <= W - margin; x++) {
-                const y = y0 - waveFn(x);
-                if (x === x0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-        }
-
-        playBtn.onclick = () => {
-            playing = !playing;
-            playBtn.textContent = playing ? "Pause" : "Play";
-        };
-        timeSlider.oninput = () => {
-            t = parseFloat(timeSlider.value);
-            playing = false;
-            playBtn.textContent = "Play";
-        };
-
-        draw();
-    })();
-
-    // --- VISUAL 2: Node & Antinode Calculator ---
-    (function() {
-        const canvas = document.getElementById('v2-canvas');
-        const ctx = canvas.getContext('2d');
-        const lambdaSlider = document.getElementById('v2-lambda');
-        const lambdaVal = document.getElementById('v2-lambda-val');
-
-        function draw() {
-            const colors = getColors();
-            const W = canvas.width, H = canvas.height;
-            const midY = H / 2;
-            const L = W - 100;
-            const x0 = 50;
-            const lambda = parseFloat(lambdaSlider.value) * 100; // scale for display
-
-            ctx.clearRect(0, 0, W, H);
-            
-            // Axis
-            ctx.strokeStyle = colors.textSecondary;
-            ctx.beginPath();
-            ctx.moveTo(x0, midY);
-            ctx.lineTo(x0 + L, midY);
-            ctx.stroke();
-
-            // Wave
-            ctx.strokeStyle = colors.wave;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            for (let px = 0; px <= L; px++) {
-                const x = px;
-                const y = midY - 40 * Math.sin((2 * Math.PI * x) / lambda);
-                if (px === 0) ctx.moveTo(x0 + px, y);
-                else ctx.lineTo(x0 + px, y);
-            }
-            ctx.stroke();
-
-            // Nodes (x = nλ/2)
-            for (let n = 0; n * (lambda / 2) <= L; n++) {
-                const x = n * (lambda / 2);
-                const px = x0 + x;
-                ctx.fillStyle = colors.node;
-                ctx.beginPath();
-                ctx.arc(px, midY, 5, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.fillStyle = colors.text;
-                ctx.font = "10px sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillText(`N: ${(x/100).toFixed(2)}m`, px, midY + 20);
-            }
-
-            // Antinodes (x = (n+0.5)λ/2)
-            for (let n = 0; (n + 0.5) * (lambda / 2) <= L; n++) {
-                const x = (n + 0.5) * (lambda / 2);
-                const px = x0 + x;
-                ctx.fillStyle = colors.antinode;
-                ctx.beginPath();
-                ctx.arc(px, midY, 5, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = colors.text;
-                ctx.font = "10px sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillText(`AN: ${(x/100).toFixed(2)}m`, px, midY - 15);
-            }
-
-            requestAnimationFrame(draw);
-        }
-
-        lambdaSlider.oninput = () => {
-            lambdaVal.textContent = parseFloat(lambdaSlider.value).toFixed(1) + "m";
-        };
-        draw();
-    })();
-
-    // --- VISUAL 3: Harmonic Series ---
-    (function() {
-        const container = document.getElementById('v3-container');
-        const nSlider = document.getElementById('v3-n');
-        const nVal = document.getElementById('v3-n-val');
-        const formulaEl = document.getElementById('v3-formula');
-        const spectrum = document.getElementById('v3-spectrum');
-        
-        const modeNames = [
-            "Fundamental (1st Harmonic)",
-            "1st Overtone (2nd Harmonic)",
-            "2nd Overtone (3rd Harmonic)",
-            "3rd Overtone (4th Harmonic)",
-            "4th Overtone (5th Harmonic)",
-            "5th Overtone (6th Harmonic)"
-        ];
-
-        let t = 0;
-        
-        function init() {
-            container.innerHTML = '';
-            for (let i = 1; i <= 6; i++) {
-                const row = document.createElement('div');
-                row.style.display = 'flex';
-                row.style.alignItems = 'center';
-                row.style.gap = '15px';
-                row.innerHTML = `
-                    <div style="width: 150px; font-size: 12px; color: var(--color-text-secondary)">${modeNames[i-1]}</div>
-                    <canvas id="v3-canvas-${i}" width="600" height="60" style="flex: 1;"></canvas>
-                `;
-                container.appendChild(row);
-            }
-            update();
-        }
-
-        function update() {
-            const n = parseInt(nSlider.value);
-            nVal.textContent = `n = ${n}`;
-            formulaEl.textContent = `λ${n} = 2L/${n}, f${n} = ${n}v/2L`;
-            
-            // Update spectrum
-            spectrum.innerHTML = '<label style="position: absolute; top: -20px;">Frequency Spectrum</label>';
-            for (let i = 1; i <= 6; i++) {
-                const bar = document.createElement('div');
-                bar.style.position = 'absolute';
-                bar.style.bottom = '0';
-                bar.style.left = `${(i-1) * 16.6}%`;
-                bar.style.width = '10%';
-                bar.style.height = `${i * 15}%`;
-                bar.style.background = i === n ? 'var(--color-wave-dark)' : 'var(--color-bg-secondary)';
-                bar.style.borderRadius = '4px 4px 0 0';
-                bar.style.transition = 'all 0.3s';
-                bar.innerHTML = `<span style="position: absolute; top: -18px; width: 100%; text-align: center; font-size: 10px;">f${i}</span>`;
-                spectrum.appendChild(bar);
-            }
-        }
-
-        function animate() {
-            const colors = getColors();
-            const activeN = parseInt(nSlider.value);
-            
-            for (let i = 1; i <= 6; i++) {
-                const canvas = document.getElementById(`v3-canvas-${i}`);
-                if (!canvas) continue;
-                const ctx = canvas.getContext('2d');
-                const W = canvas.width, H = canvas.height;
-                const midY = H/2;
-                
-                ctx.clearRect(0, 0, W, H);
-                ctx.strokeStyle = colors.border;
-                ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(W, midY); ctx.stroke();
-
-                ctx.strokeStyle = i === activeN ? colors.wave : colors.textSecondary;
-                ctx.globalAlpha = i === activeN ? 1.0 : 0.4;
-                ctx.lineWidth = i === activeN ? 2 : 1;
-                
-                ctx.beginPath();
-                for (let x = 0; x <= W; x++) {
-                    const y = midY - (H*0.4) * Math.sin((i * Math.PI * x) / W) * Math.cos(t * (i/activeN));
-                    if (x === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-                ctx.globalAlpha = 1.0;
-            }
-            
-            t += 0.05;
-            requestAnimationFrame(animate);
-        }
-
-        nSlider.oninput = update;
-        init();
-        animate();
-    })();
-
-    // --- VISUAL 4: Boundary Conditions ---
-    (function() {
-        const canvases = {
-            fixed: document.getElementById('v4-canvas-fixed'),
-            free: document.getElementById('v4-canvas-free')
-        };
-        let t = 0;
-
-        function draw() {
-            const colors = getColors();
-            t += 0.05;
-
-            // Fixed-Fixed
-            const ctx1 = canvases.fixed.getContext('2d');
-            const W1 = canvases.fixed.width, H1 = canvases.fixed.height;
-            ctx1.clearRect(0, 0, W1, H1);
-            drawStandingWave(ctx1, W1, H1, 1, true, true, colors.wave, t);
-            
-            // Free-Free
-            const ctx2 = canvases.free.getContext('2d');
-            const W2 = canvases.free.width, H2 = canvases.free.height;
-            ctx2.clearRect(0, 0, W2, H2);
-            drawStandingWave(ctx2, W2, H2, 1, false, false, colors.antinode, t);
-            // Draw supports for rod
-            ctx2.fillStyle = "#4A90E2";
-            ctx2.fillRect(W2 * 0.25 - 2, H2/2 - 10, 4, 20);
-            ctx2.fillRect(W2 * 0.75 - 2, H2/2 - 10, 4, 20);
-
-            requestAnimationFrame(draw);
-        }
-
-        function drawStandingWave(ctx, W, H, n, leftFixed, rightFixed, color, time) {
-            const colors = getColors();
-            const midY = H/2;
-            const amp = H * 0.3;
-            
-            ctx.strokeStyle = colors.border;
-            ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(W, midY); ctx.stroke();
-
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            for (let x = 0; x <= W; x++) {
-                let y;
-                if (leftFixed && rightFixed) {
-                    y = midY - amp * Math.sin((n * Math.PI * x) / W) * Math.cos(time);
-                } else {
-                    // Free-Free fundamental: cos pattern
-                    y = midY - amp * Math.cos((n * Math.PI * x) / W) * Math.cos(time);
-                }
-                if (x === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-        }
-        draw();
-    })();
-
-    // --- VISUAL 5: Impossible Mode Explainer ---
-    (function() {
-        const canvas = document.getElementById('v5-canvas');
-        const ctx = canvas.getContext('2d');
-        const feedback = document.getElementById('v5-feedback');
-        const btnValid = document.getElementById('v5-toggle-valid');
-        const btnInvalid = document.getElementById('v5-toggle-invalid');
-
-        let mode = 'valid';
-        let shake = 0;
-        let t = 0;
-
-        function draw() {
-            const colors = getColors();
-            const W = canvas.width, H = canvas.height;
-            const midY = H/2;
-            ctx.clearRect(0, 0, W, H);
-
-            const xOffset = shake > 0 ? Math.sin(Date.now() * 0.1) * 5 : 0;
-            if (shake > 0) shake--;
-
-            // String
-            ctx.strokeStyle = mode === 'invalid' && shake > 0 ? '#E24B4A' : colors.text;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(50 + xOffset, midY);
-            
-            const L = W - 100;
-            for (let x = 0; x <= L; x++) {
-                let y;
-                if (mode === 'valid') {
-                    y = midY - 40 * Math.sin((Math.PI * x) / L) * Math.cos(t);
-                } else {
-                    // Invalid: tries to be a quarter wave but on a fixed-fixed string
-                    y = midY - 40 * Math.sin((Math.PI * 0.5 * x) / L) * Math.cos(t);
-                }
-                ctx.lineTo(50 + x + xOffset, y);
-            }
-            ctx.stroke();
-
-            // Boundaries
-            ctx.fillStyle = colors.node;
-            ctx.beginPath(); ctx.arc(50 + xOffset, midY, 6, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(50 + L + xOffset, midY, 6, 0, Math.PI*2); ctx.fill();
-            
-            if (mode === 'invalid') {
-                ctx.fillStyle = colors.antinode;
-                ctx.beginPath(); ctx.arc(50 + L + xOffset, midY - 40 * Math.cos(t), 6, 0, Math.PI*2); ctx.fill();
-                ctx.font = "bold 14px sans-serif";
-                ctx.fillStyle = "#E24B4A";
-                ctx.fillText("❌ BOUNDARY VIOLATION", 50 + L + xOffset - 150, midY - 60);
-            }
-
-            t += 0.05;
-            requestAnimationFrame(draw);
-        }
-
-        btnValid.onclick = () => {
-            mode = 'valid';
-            feedback.textContent = "✅ Valid: Nodes exist at both fixed endpoints.";
-            feedback.style.color = "var(--color-wave-dark)";
-        };
-        btnInvalid.onclick = () => {
-            mode = 'invalid';
-            shake = 30;
-            feedback.textContent = "❌ Invalid: The right end is FIXED, it cannot be an Antinode!";
-            feedback.style.color = "#E24B4A";
-        };
-        draw();
-    })();
-
-    // --- VISUAL 6: Frequency Calculator ---
-    (function() {
-        const inputs = ['v6-L', 'v6-m', 'v6-mu'].map(id => document.getElementById(id));
-        const nSelect = document.getElementById('v6-n-select');
-        const canvas = document.getElementById('v6-canvas');
-        const ctx = canvas.getContext('2d');
-        const vVal = document.getElementById('v6-v-val');
-        const f1Val = document.getElementById('v6-f1-val');
-        const tableBody = document.getElementById('v6-table-body');
-
-        let t = 0;
-
-        function calculate() {
-            const L = parseFloat(inputs[0].value);
-            const m = parseFloat(inputs[1].value);
-            const mu = parseFloat(inputs[2].value);
-            const g = 9.8;
-
-            const tension = m * g;
-            const v = Math.sqrt(tension / mu);
-            const f1 = v / (2 * L);
-
-            vVal.textContent = v.toFixed(2) + " m/s";
-            f1Val.textContent = f1.toFixed(2) + " Hz";
-
-            tableBody.innerHTML = '';
-            for (let n = 1; n <= 5; n++) {
-                const ln = (2 * L) / n;
-                const fn = n * f1;
-                const row = document.createElement('tr');
-                row.style.borderBottom = '1px solid var(--color-border)';
-                row.innerHTML = `
-                    <td style="padding: 8px;">${n}</td>
-                    <td style="padding: 8px;">${n === 1 ? 'Fundamental' : n + 'th'}</td>
-                    <td style="padding: 8px;">${ln.toFixed(3)}</td>
-                    <td style="padding: 8px;">${fn.toFixed(2)}</td>
-                `;
-                tableBody.appendChild(row);
-            }
-        }
-
-        function animate() {
-            const colors = getColors();
-            const n = parseInt(nSelect.value);
-            const W = canvas.width, H = canvas.height;
-            const midY = H / 2;
-            
-            ctx.clearRect(0, 0, W, H);
-            ctx.strokeStyle = colors.border;
-            ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(W, midY); ctx.stroke();
-
-            ctx.strokeStyle = colors.wave;
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            const L_display = W - 100;
-            for (let x = 0; x <= L_display; x++) {
-                const y = midY - 50 * Math.sin((n * Math.PI * x) / L_display) * Math.cos(t);
-                if (x === 0) ctx.moveTo(50 + x, y);
-                else ctx.lineTo(50 + x, y);
-            }
-            ctx.stroke();
-
-            // Nodes
-            for (let i = 0; i <= n; i++) {
-                ctx.fillStyle = colors.node;
-                ctx.beginPath();
-                ctx.arc(50 + (i / n) * L_display, midY, 5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            t += 0.05;
-            requestAnimationFrame(animate);
-        }
-
-        inputs.forEach(input => input.oninput = calculate);
-        calculate();
-        animate();
-    })();
-
-    // --- VISUAL 7: Resonance Concept ---
-    (function() {
-        const canvasGraph = document.getElementById('v7-canvas-graph');
-        const canvasWave = document.getElementById('v7-canvas-wave');
-        const freqSlider = document.getElementById('v7-freq');
-        const freqVal = document.getElementById('v7-freq-val');
-        const statusEl = document.getElementById('v7-status');
-
-        let t = 0;
-        const resonances = [20, 40, 60, 80, 100];
-
-        function draw() {
-            const colors = getColors();
-            const f = parseFloat(freqSlider.value);
-            freqVal.textContent = f.toFixed(1) + " Hz";
-
-            // Find nearest resonance
-            let minDiff = Infinity;
-            resonances.forEach(r => minDiff = Math.min(minDiff, Math.abs(f - r)));
-            
-            const isResonant = minDiff < 2;
-            const ampScale = Math.max(0.1, 1 / (1 + minDiff * 0.5));
-
-            statusEl.textContent = isResonant ? "RESONANCE! Large Amplitude" : "Off-resonance: Small Amplitude";
-            statusEl.style.color = isResonant ? "var(--color-wave-dark)" : colors.textSecondary;
-
-            // Draw Graph
-            const ctxG = canvasGraph.getContext('2d');
-            ctxG.clearRect(0, 0, canvasGraph.width, canvasGraph.height);
-            ctxG.strokeStyle = colors.border;
-            ctxG.beginPath(); ctxG.moveTo(0, 90); ctxG.lineTo(800, 90); ctxG.stroke();
-            
-            ctxG.fillStyle = colors.wave;
-            resonances.forEach(r => {
-                const x = (r / 100) * 800;
-                ctxG.fillRect(x - 1, 10, 2, 80);
-            });
-
-            const markerX = (f / 100) * 800;
-            ctxG.fillStyle = colors.node;
-            ctxG.beginPath(); ctxG.arc(markerX, 90, 5, 0, Math.PI*2); ctxG.fill();
-
-            // Draw Wave
-            const ctxW = canvasWave.getContext('2d');
-            ctxW.clearRect(0, 0, canvasWave.width, canvasWave.height);
-            const midY = canvasWave.height / 2;
-            
-            ctxW.strokeStyle = colors.wave;
-            ctxW.lineWidth = 2;
-            ctxW.beginPath();
-            const L = canvasWave.width - 100;
-            const n = Math.round(f / 20);
-            for (let x = 0; x <= L; x++) {
-                const y = midY - (50 * ampScale) * Math.sin((n * Math.PI * x) / L) * Math.cos(t * (f/20));
-                if (x === 0) ctxW.moveTo(50 + x, y);
-                else ctxW.lineTo(50 + x, y);
-            }
-            ctxW.stroke();
-
-            t += 0.1;
-            requestAnimationFrame(draw);
-        }
-        draw();
-    })();
-
-    // --- VISUAL 8: Wavelength Measurement ---
-    (function() {
-        const canvas = document.getElementById('v8-canvas');
-        const ctx = canvas.getContext('2d');
-        const btnA = document.getElementById('v8-method-a');
-        const btnB = document.getElementById('v8-method-b');
-        const explanation = document.getElementById('v8-explanation');
-
-        let method = 'A';
-        let t = 0;
-
-        function draw() {
-            const colors = getColors();
-            const W = canvas.width, H = canvas.height;
-            const midY = H/2;
-            ctx.clearRect(0, 0, W, H);
-
-            const lambda = 200;
-            const amp = 40;
-
-            // Wave
-            ctx.strokeStyle = colors.wave;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            for (let x = 0; x <= W; x++) {
-                const y = midY - amp * Math.sin((2 * Math.PI * x) / lambda - t);
-                if (x === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-
-            // Measurement Overlay
-            ctx.strokeStyle = colors.node;
-            ctx.fillStyle = colors.node;
-            ctx.lineWidth = 2;
-            
-            const offset = (t * lambda / (2 * Math.PI)) % lambda;
-
-            if (method === 'A') {
-                const x1 = 100 + offset;
-                const x2 = 100 + lambda + offset;
-                drawArrow(x1, midY + 50, x2, midY + 50);
-                ctx.fillText("λ (Zero-Crossing to Zero-Crossing)", (x1+x2)/2 - 80, midY + 70);
-                explanation.textContent = "Method A: Measuring between two consecutive points where the wave crosses the axis with the same slope.";
-            } else {
-                const x1 = 100 + lambda/4 + offset;
-                const x2 = 100 + lambda + lambda/4 + offset;
-                drawArrow(x1, midY - 60, x2, midY - 60);
-                ctx.fillText("λ (Crest to Crest)", (x1+x2)/2 - 40, midY - 75);
-                explanation.textContent = "Method B: Measuring between two consecutive peaks (crests) of the wave.";
-            }
-
-            t += 0.03;
-            requestAnimationFrame(draw);
-        }
-
-        function drawArrow(x1, y1, x2, y2) {
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y1);
-            ctx.moveTo(x1, y1 - 5); ctx.lineTo(x1, y1 + 5);
-            ctx.moveTo(x2, y1 - 5); ctx.lineTo(x2, y1 + 5);
-            ctx.stroke();
-        }
-
-        btnA.onclick = () => method = 'A';
-        btnB.onclick = () => method = 'B';
-        draw();
-    })();
+// =====================================================================
+// Shared helpers
+// =====================================================================
+const COLORS = () => {
+  const c = getComputedStyle(document.documentElement);
+
+
+
+  const isDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+  return {
+    bg: c.getPropertyValue('--color-background').trim() || (isDark ? '#1a1a1a' : '#fff'),
+    bg2: c.getPropertyValue('--color-background-secondary').trim() || (isDark ? '#232323' : '#f4f3ee'),
+    text: c.getPropertyValue('--color-text').trim() || (isDark ? '#e7e5dc' : '#222'),
+    textDim: c.getPropertyValue('--color-text-secondary').trim() || (isDark ? '#b1afa6' : '#6b6960'),
+    border: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)',
+    mid: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)',
+    node: '#E24B4A',
+    antinode: '#EF9F27',
+    wave: isDark ? '#5DCAA5' : '#1D9E75',
+    blue: '#3A7BD5',
+    red: '#C8392E',
+    green: '#1D9E75',
+  };
+};
+
+function fitCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(parseFloat(canvas.getAttribute('height')) * (rect.width / parseFloat(canvas.getAttribute('width'))) * dpr);
+  canvas.style.height = (canvas.height / dpr) + 'px';
+  canvas._dpr = dpr;
+  canvas._w = canvas.width / dpr;
+  canvas._h = canvas.height / dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+const canvases = [];
+function registerCanvas(canvas) {
+  canvases.push(canvas);
+  fitCanvas(canvas);
+}
+window.addEventListener('resize', () => {
+  canvases.forEach(fitCanvas);
+});
+
+// =====================================================================
+// VISUAL 1 — Two traveling waves forming a standing wave
+// =====================================================================
+(() => {
+  const canvas = document.getElementById('v1Canvas');
+  registerCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  const toggle = document.getElementById('v1Toggle');
+  const slider = document.getElementById('v1Time');
+  const label = document.getElementById('v1TimeLabel');
+  let playing = true, t = 0;
+  const k = 2 * Math.PI / 1.0; // wavelength = 1 (unitless x in [0..2])
+  const w = 2 * Math.PI;       // period 1
+
+  toggle.addEventListener('click', () => {
+    playing = !playing;
+    toggle.textContent = playing ? 'Pause' : 'Play';
+  });
+  slider.addEventListener('input', () => {
+    playing = false;
+    toggle.textContent = 'Play';
+    t = parseFloat(slider.value) / 1000;
+  });
+
+  function lane(yMid, color, label, fn) {
+    const c = COLORS();
+    const W = canvas._w, A = 36;
+    ctx.strokeStyle = c.mid;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.moveTo(20, yMid); ctx.lineTo(W - 20, yMid); ctx.stroke();
+    ctx.fillStyle = c.textDim;
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, 20, yMid - A - 8);
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    const left = 20, right = W - 20, span = right - left;
+    for (let px = 0; px <= span; px++) {
+      const x = (px / span) * 2;
+      const y = yMid - A * fn(x);
+      px === 0 ? ctx.moveTo(left + px, y) : ctx.lineTo(left + px, y);
+    }
+    ctx.stroke();
+  }
+
+  function draw() {
+    const c = COLORS();
+    const W = canvas._w, H = canvas._h;
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, W, H);
+    const lanes = [H * 0.18, H * 0.45, H * 0.78];
+    lane(lanes[0], c.blue, 'y₁ = A sin(kx − ωt)', (x) => Math.sin(k * x - w * t));
+    lane(lanes[1], c.red, 'y₂ = A sin(kx + ωt)', (x) => Math.sin(k * x + w * t));
+    lane(lanes[2], c.wave, 'y = 2A sin(kx) cos(ωt) — resultant', (x) => 2 * Math.sin(k * x) * Math.cos(w * t));
+
+    // moment label
+    const phase = (t % 1 + 1) % 1;
+    let moment = '';
+    if (Math.abs(phase) < 0.03 || Math.abs(phase - 1) < 0.03 || Math.abs(phase - 0.5) < 0.03) moment = 'Constructive (|y|max = 2A)';
+    else if (Math.abs(phase - 0.25) < 0.03 || Math.abs(phase - 0.75) < 0.03) moment = 'Destructive (y = 0 everywhere)';
+    if (moment) {
+      ctx.fillStyle = c.textDim;
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(moment, W - 20, H * 0.78 - 50);
+    }
+
+    // labelled tick marks at quarter periods on time axis indicator
+    if (playing) {
+      t += 0.012;
+      slider.value = Math.round(((t % 1 + 1) % 1) * 1000);
+    }
+    label.textContent = ((t % 1 + 1) % 1).toFixed(2);
+  }
+  function loop() { draw(); requestAnimationFrame(loop); }
+  loop();
+})();
+
+// =====================================================================
+// VISUAL 2 — Node & antinode positions
+// =====================================================================
+(() => {
+  const canvas = document.getElementById('v2Canvas');
+  registerCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  const slider = document.getElementById('v2Lambda');
+  const label = document.getElementById('v2LambdaLabel');
+  let t = 0;
+
+  function draw() {
+    const c = COLORS();
+    const W = canvas._w, H = canvas._h, mid = H / 2;
+    ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+
+    const lambdaPx = parseFloat(slider.value);
+    const lambdaM = lambdaPx / 100; // 1m = 100px conceptual
+    label.textContent = lambdaM.toFixed(2) + ' m';
+
+    // axis
+    ctx.strokeStyle = c.mid; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.moveTo(20, mid); ctx.lineTo(W - 20, mid); ctx.stroke();
+    // ticks every 0.5m
+    ctx.fillStyle = c.textDim; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    for (let m = 0; m * 100 < W - 40; m += 0.5) {
+      const x = 20 + m * 100;
+      ctx.beginPath(); ctx.moveTo(x, mid + 32); ctx.lineTo(x, mid + 36); ctx.strokeStyle = c.mid; ctx.stroke();
+      if (m === Math.floor(m)) ctx.fillText(m.toFixed(0) + 'm', x, mid + 50);
+    }
+
+    // wave
+    ctx.beginPath();
+    ctx.strokeStyle = c.wave; ctx.lineWidth = 2;
+    const k = 2 * Math.PI / lambdaPx;
+    const amp = Math.min(60, H/3);
+    for (let px = 0; px <= W - 40; px++) {
+      const y = mid - amp * Math.sin(k * px) * Math.cos(t);
+      px === 0 ? ctx.moveTo(20 + px, y) : ctx.lineTo(20 + px, y);
+    }
+    ctx.stroke();
+
+    // nodes at n*λ/2
+    const xMaxM = (W - 40) / 100;
+    for (let n = 0; n * lambdaM / 2 <= xMaxM; n++) {
+      const xm = n * lambdaM / 2;
+      const x = 20 + xm * 100;
+      ctx.beginPath();
+      ctx.fillStyle = c.node;
+      ctx.arc(x, mid, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = c.text;
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(xm.toFixed(2) + 'm', x, mid - 10);
+    }
+    // antinodes at odd*λ/4
+    for (let n = 1; n * lambdaM / 4 <= xMaxM; n += 2) {
+      const xm = n * lambdaM / 4;
+      const x = 20 + xm * 100;
+      ctx.beginPath();
+      ctx.fillStyle = c.antinode;
+      ctx.arc(x, mid, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = c.text;
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(xm.toFixed(2) + 'm', x, mid + 22);
+    }
+
+    t += 0.05;
+    requestAnimationFrame(draw);
+  }
+  slider.addEventListener('input', () => {});
+  draw();
+})();
+
+// =====================================================================
+// VISUAL 3 — Harmonic series stacked + spectrum
+// =====================================================================
+(() => {
+  const canvas = document.getElementById('v3Canvas');
+  const spectrum = document.getElementById('v3Spectrum');
+  registerCanvas(canvas); registerCanvas(spectrum);
+  const ctx = canvas.getContext('2d');
+  const sctx = spectrum.getContext('2d');
+  const lSlider = document.getElementById('v3L');
+  const vSlider = document.getElementById('v3V');
+  const lLabel = document.getElementById('v3LLabel');
+  const vLabel = document.getElementById('v3VLabel');
+  const toggle = document.getElementById('v3Toggle');
+  let playing = true, t = 0;
+
+  toggle.addEventListener('click', () => {
+    playing = !playing; toggle.textContent = playing ? 'Pause' : 'Play';
+  });
+  function update() {
+    lLabel.textContent = (lSlider.value / 100).toFixed(2) + ' m';
+    vLabel.textContent = vSlider.value + ' m/s';
+  }
+  lSlider.addEventListener('input', update);
+  vSlider.addEventListener('input', update);
+  update();
+
+  const modes = [
+    { n: 1, name: 'Fundamental (1st harmonic)' },
+    { n: 2, name: '1st overtone (2nd harmonic)' },
+    { n: 3, name: '2nd overtone (3rd harmonic)' },
+    { n: 4, name: '3rd overtone (4th harmonic)' },
+    { n: 5, name: '4th overtone (5th harmonic)' },
+    { n: 6, name: '5th overtone (6th harmonic)' },
+  ];
+
+  function draw() {
+    const c = COLORS();
+    const W = canvas._w, H = canvas._h;
+    ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+    const L = parseFloat(lSlider.value) / 100;
+    const v = parseFloat(vSlider.value);
+    const f1 = v / (2 * L);
+
+    const rowH = H / modes.length;
+    const padX = 20;
+    modes.forEach((m, i) => {
+      const yMid = i * rowH + rowH / 2;
+      const amp = rowH * 0.35;
+      ctx.strokeStyle = c.mid; ctx.lineWidth = 0.5;
+      ctx.beginPath(); ctx.moveTo(padX, yMid); ctx.lineTo(W - padX, yMid); ctx.stroke();
+      // anchors
+      ctx.fillStyle = c.node;
+      ctx.beginPath(); ctx.arc(padX, yMid, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W - padX, yMid, 4, 0, Math.PI * 2); ctx.fill();
+      // wave
+      ctx.beginPath();
+      ctx.strokeStyle = c.wave; ctx.lineWidth = 2;
+      const span = W - 2 * padX;
+      for (let px = 0; px <= span; px++) {
+        const x = px / span;
+        const y = yMid - amp * Math.sin(m.n * Math.PI * x) * Math.cos(t * (1 + 0.05 * m.n));
+        px === 0 ? ctx.moveTo(padX + px, y) : ctx.lineTo(padX + px, y);
+      }
+      ctx.stroke();
+      // nodes/antinodes
+      for (let k = 0; k <= m.n; k++) {
+        const x = padX + (k / m.n) * span;
+        ctx.beginPath(); ctx.fillStyle = c.node;
+        ctx.arc(x, yMid, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let k = 0; k < m.n; k++) {
+        const x = padX + ((k + 0.5) / m.n) * span;
+        ctx.beginPath(); ctx.fillStyle = c.antinode;
+        ctx.arc(x, yMid, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      // label
+      ctx.fillStyle = c.text;
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`n = ${m.n} · ${m.name}`, padX + 4, yMid - amp - 6);
+      ctx.fillStyle = c.textDim;
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+      const lambdaN = 2 * L / m.n;
+      const fN = m.n * f1;
+      ctx.fillText(`λ = ${lambdaN.toFixed(2)} m  ·  f = ${fN.toFixed(1)} Hz`, W - padX - 4, yMid - amp - 6);
+    });
+
+    // spectrum
+    const SW = spectrum._w, SH = spectrum._h;
+    sctx.fillStyle = c.bg; sctx.fillRect(0, 0, SW, SH);
+    sctx.strokeStyle = c.mid; sctx.lineWidth = 0.5;
+    sctx.beginPath(); sctx.moveTo(20, SH - 24); sctx.lineTo(SW - 20, SH - 24); sctx.stroke();
+    const barW = (SW - 80) / 6;
+    modes.forEach((m, i) => {
+      const x = 40 + i * barW;
+      const h = m.n * 16; // proportional to relative frequency
+      sctx.fillStyle = c.wave;
+      sctx.globalAlpha = 0.85;
+      sctx.fillRect(x, SH - 24 - h, barW * 0.7, h);
+      sctx.globalAlpha = 1;
+      sctx.fillStyle = c.textDim;
+      sctx.font = '11px sans-serif';
+      sctx.textAlign = 'center';
+      sctx.fillText(m.n + 'f₁', x + barW * 0.35, SH - 8);
+      sctx.fillStyle = c.text;
+      sctx.fillText((m.n * f1).toFixed(0) + ' Hz', x + barW * 0.35, SH - 24 - h - 4);
+    });
+    sctx.fillStyle = c.textDim;
+    sctx.font = '11px sans-serif';
+    sctx.textAlign = 'left';
+    sctx.fillText('Frequency spectrum (relative heights = nf₁)', 20, 14);
+
+    if (playing) t += 0.05;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// =====================================================================
+// VISUAL 4 — Lab setup SVG
+// =====================================================================
+(() => {
+  const svg = document.getElementById('v4Svg');
+  const lSlider = document.getElementById('v4L');
+  const mSlider = document.getElementById('v4M');
+  const muSlider = document.getElementById('v4Mu');
+  const lLabel = document.getElementById('v4LLabel');
+  const mLabel = document.getElementById('v4MLabel');
+  const muLabel = document.getElementById('v4MuLabel');
+  const ftEl = document.getElementById('v4FT');
+  const speedEl = document.getElementById('v4Speed');
+  const f1El = document.getElementById('v4F1');
+  let t = 0;
+
+  function update() {
+    const L = parseFloat(lSlider.value) / 100;       // m
+    const m = parseFloat(mSlider.value) / 10;        // kg  (slider 1..50 → 0.1..5kg)
+    const mu = parseFloat(muSlider.value) / 1000;    // kg/m  (slider 2..60 → 0.002..0.060)
+    lLabel.textContent = L.toFixed(2) + ' m';
+    mLabel.textContent = m.toFixed(1) + ' kg';
+    muLabel.textContent = mu.toFixed(3) + ' kg/m';
+
+    const g = 9.8;
+    const FT = m * g;
+    const v = Math.sqrt(FT / mu);
+    const f1 = v / (2 * L);
+    ftEl.textContent = FT.toFixed(2) + ' N';
+    speedEl.textContent = v.toFixed(1) + ' m/s';
+    f1El.textContent = f1.toFixed(2) + ' Hz';
+    render();
+  }
+  [lSlider, mSlider, muSlider].forEach(s => s.addEventListener('input', update));
+
+  function render() {
+    const L = parseFloat(lSlider.value) / 100;
+    const m = parseFloat(mSlider.value) / 10;
+    const wPx = 800;
+    const stringStart = 80;
+    const stringPxLen = 600 * Math.min(1, L / 3);
+    const stringEnd = stringStart + stringPxLen;
+    const yString = 110;
+    const isDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+    const colorWave = isDark ? '#5DCAA5' : '#1D9E75';
+    const colorText = isDark ? '#e7e5dc' : '#222';
+    const colorDim = isDark ? '#b1afa6' : '#6b6960';
+    const colorBox = isDark ? '#2c2c2c' : '#e8e6dc';
+
+    // build path for n=2 standing wave
+    let pathD = '';
+    const segs = 200, n = 2, A = 22;
+    for (let i = 0; i <= segs; i++) {
+      const x = i / segs;
+      const px = stringStart + x * stringPxLen;
+      const py = yString - A * Math.sin(n * Math.PI * x) * Math.cos(t);
+      pathD += (i === 0 ? 'M' : 'L') + px.toFixed(1) + ' ' + py.toFixed(1) + ' ';
+    }
+    const massSize = 18 + m * 6;
+
+    svg.innerHTML = `
+      <!-- vibrator -->
+      <rect x="20" y="80" width="60" height="60" fill="${colorBox}" stroke="${colorDim}" stroke-width="1" rx="4"/>
+      <text x="50" y="115" text-anchor="middle" font-size="11" fill="${colorText}">vibrator</text>
+      <line x1="42" y1="70" x2="58" y2="70" stroke="${colorDim}" stroke-width="2"/>
+      <line x1="50" y1="70" x2="50" y2="80" stroke="${colorDim}" stroke-width="2"/>
+
+      <!-- string with standing wave -->
+      <path d="${pathD}" fill="none" stroke="${colorWave}" stroke-width="2"/>
+
+      <!-- nodes -->
+      <circle cx="${stringStart}" cy="${yString}" r="4" fill="#E24B4A"/>
+      <circle cx="${stringStart + stringPxLen/2}" cy="${yString}" r="4" fill="#E24B4A"/>
+      <circle cx="${stringEnd}" cy="${yString}" r="4" fill="#E24B4A"/>
+
+      <!-- length label -->
+      <line x1="${stringStart}" y1="${yString + 36}" x2="${stringEnd}" y2="${yString + 36}" stroke="${colorDim}" stroke-width="0.7"/>
+      <line x1="${stringStart}" y1="${yString + 32}" x2="${stringStart}" y2="${yString + 40}" stroke="${colorDim}"/>
+      <line x1="${stringEnd}" y1="${yString + 32}" x2="${stringEnd}" y2="${yString + 40}" stroke="${colorDim}"/>
+      <text x="${(stringStart + stringEnd) / 2}" y="${yString + 50}" text-anchor="middle" font-size="11" fill="${colorText}">L = ${L.toFixed(2)} m</text>
+
+      <!-- pulley -->
+      <circle cx="${stringEnd}" cy="${yString}" r="10" fill="none" stroke="${colorDim}" stroke-width="1.2"/>
+      <circle cx="${stringEnd}" cy="${yString}" r="2.5" fill="${colorDim}"/>
+
+      <!-- vertical string to mass -->
+      <line x1="${stringEnd + 10}" y1="${yString}" x2="${stringEnd + 10}" y2="${yString + 70}" stroke="${colorDim}" stroke-width="1.5"/>
+
+      <!-- hanging mass -->
+      <rect x="${stringEnd + 10 - massSize/2}" y="${yString + 70}" width="${massSize}" height="${massSize}" fill="${colorBox}" stroke="${colorDim}" stroke-width="1" rx="2"/>
+      <text x="${stringEnd + 10}" y="${yString + 70 + massSize/2 + 3}" text-anchor="middle" font-size="10" fill="${colorText}">m</text>
+
+      <!-- F_T arrow down -->
+      <line x1="${stringEnd + 30}" y1="${yString + 30}" x2="${stringEnd + 30}" y2="${yString + 75}" stroke="#C8392E" stroke-width="1.5"/>
+      <polygon points="${stringEnd + 27},${yString + 70} ${stringEnd + 33},${yString + 70} ${stringEnd + 30},${yString + 78}" fill="#C8392E"/>
+      <text x="${stringEnd + 36}" y="${yString + 55}" font-size="11" fill="#C8392E">F_T = mg</text>
+
+      <!-- μ label -->
+      <text x="${(stringStart + stringEnd) / 2}" y="${yString - 36}" text-anchor="middle" font-size="11" fill="${colorDim}">linear mass density μ</text>
+
+      <!-- formulas -->
+      <text x="20" y="20" font-size="11" fill="${colorText}">v = √(F_T/μ)  =  √(mg/μ)</text>
+    `;
+  }
+
+  function loop() { t += 0.05; render(); requestAnimationFrame(loop); }
+  update(); loop();
+})();
+
+// =====================================================================
+// VISUAL 5 — Boundary conditions: fixed-fixed vs free-free
+// =====================================================================
+(() => {
+  const left = document.getElementById('v5LeftCanvas');
+  const right = document.getElementById('v5RightCanvas');
+  registerCanvas(left); registerCanvas(right);
+  const lctx = left.getContext('2d'), rctx = right.getContext('2d');
+  const toggle = document.getElementById('v5Toggle');
+  let n = 1, t = 0, playing = true;
+  document.querySelectorAll('[data-v5n]').forEach(b => {
+    b.addEventListener('click', () => {
+      n = parseInt(b.dataset.v5n);
+      document.querySelectorAll('[data-v5n]').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+  toggle.addEventListener('click', () => { playing = !playing; toggle.textContent = playing ? 'Pause' : 'Play'; });
+
+  function drawFixed(ctx, canvas) {
+    const c = COLORS();
+    const W = canvas._w, H = canvas._h, mid = H / 2;
+    ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+    // anchors (walls)
+    ctx.fillStyle = c.textDim;
+    ctx.fillRect(10, mid - 30, 8, 60);
+    ctx.fillRect(W - 18, mid - 30, 8, 60);
+    // string
+    const padX = 24, span = W - 2 * padX;
+    ctx.beginPath();
+    ctx.strokeStyle = c.wave; ctx.lineWidth = 2;
+    const A = 40;
+    for (let px = 0; px <= span; px++) {
+      const x = px / span;
+      const y = mid - A * Math.sin(n * Math.PI * x) * Math.cos(t);
+      px === 0 ? ctx.moveTo(padX + px, y) : ctx.lineTo(padX + px, y);
+    }
+    ctx.stroke();
+    // nodes at ends and intermediate
+    for (let k = 0; k <= n; k++) {
+      const x = padX + (k / n) * span;
+      ctx.beginPath(); ctx.fillStyle = c.node;
+      ctx.arc(x, mid, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let k = 0; k < n; k++) {
+      const x = padX + ((k + 0.5) / n) * span;
+      ctx.beginPath(); ctx.fillStyle = c.antinode;
+      ctx.arc(x, mid, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = c.text;
+    ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('node', padX, mid + 30);
+    ctx.fillText('node', padX + span, mid + 30);
+  }
+
+  function drawFree(ctx, canvas) {
+    const c = COLORS();
+    const W = canvas._w, H = canvas._h, mid = H / 2;
+    ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+    const padX = 30, span = W - 2 * padX;
+    // rod at rest as faint line
+    ctx.strokeStyle = c.mid; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.moveTo(padX, mid); ctx.lineTo(padX + span, mid); ctx.stroke();
+    // wave: cos for free-free → antinodes at ends
+    ctx.beginPath();
+    ctx.strokeStyle = c.wave; ctx.lineWidth = 2.5;
+    const A = 40;
+    for (let px = 0; px <= span; px++) {
+      const x = px / span;
+      const y = mid - A * Math.cos(n * Math.PI * x) * Math.cos(t);
+      px === 0 ? ctx.moveTo(padX + px, y) : ctx.lineTo(padX + px, y);
+    }
+    ctx.stroke();
+    // antinodes at ends and intermediate
+    for (let k = 0; k <= n; k++) {
+      const x = padX + (k / n) * span;
+      ctx.beginPath(); ctx.fillStyle = c.antinode;
+      ctx.arc(x, mid, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    // nodes at midpoints
+    for (let k = 0; k < n; k++) {
+      const x = padX + ((k + 0.5) / n) * span;
+      ctx.beginPath(); ctx.fillStyle = c.node;
+      ctx.arc(x, mid, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    // supports (blue triangles) at L/4 and 3L/4
+    [0.25, 0.75].forEach(f => {
+      const x = padX + f * span;
+      ctx.beginPath();
+      ctx.fillStyle = c.blue;
+      ctx.moveTo(x, mid + 18);
+      ctx.lineTo(x - 7, mid + 32);
+      ctx.lineTo(x + 7, mid + 32);
+      ctx.closePath(); ctx.fill();
+    });
+    ctx.fillStyle = c.text;
+    ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('antinode', padX, mid - A - 8);
+    ctx.fillText('antinode', padX + span, mid - A - 8);
+    ctx.fillStyle = c.blue;
+    ctx.fillText('support (L/4)', padX + 0.25 * span, mid + 46);
+    ctx.fillText('support (3L/4)', padX + 0.75 * span, mid + 46);
+  }
+
+  function loop() {
+    drawFixed(lctx, left);
+    drawFree(rctx, right);
+    if (playing) t += 0.05;
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// =====================================================================
+// VISUAL 6 — Impossible mode
+// =====================================================================
+(() => {
+  const canvas = document.getElementById('v6Canvas');
+  registerCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  const validBtn = document.getElementById('v6Valid');
+  const invalidBtn = document.getElementById('v6Invalid');
+  const msg = document.getElementById('v6Msg');
+  let mode = 'valid', t = 0;
+
+  validBtn.addEventListener('click', () => {
+    mode = 'valid';
+    validBtn.classList.add('active'); invalidBtn.classList.remove('active');
+    msg.innerHTML = '<strong>✅ Valid mode.</strong> Both ends are nodes (y = 0 at x = 0 and x = L). This satisfies the fixed-fixed boundary condition.';
+    canvas.classList.remove('flash-red', 'shake');
+  });
+  invalidBtn.addEventListener('click', () => {
+    mode = 'invalid';
+    invalidBtn.classList.add('active'); validBtn.classList.remove('active');
+    msg.innerHTML = '<strong>❌ Invalid mode.</strong> Right end is an antinode but the string is fixed there — it cannot move. The boundary condition y(L,t)=0 is violated.';
+    canvas.classList.add('flash-red', 'shake');
+    setTimeout(() => canvas.classList.remove('shake'), 500);
+  });
+
+  function draw() {
+    const c = COLORS();
+    const W = canvas._w, H = canvas._h, mid = H / 2;
+    ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+
+    // walls
+    ctx.fillStyle = c.textDim;
+    ctx.fillRect(10, mid - 40, 6, 80);
+    ctx.fillRect(W - 16, mid - 40, 6, 80);
+
+    const padX = 24, span = W - 2 * padX;
+    ctx.beginPath();
+    ctx.strokeStyle = mode === 'invalid' ? c.red : c.wave;
+    ctx.lineWidth = 2.5;
+    const A = 50;
+    if (mode === 'valid') {
+      for (let px = 0; px <= span; px++) {
+        const x = px / span;
+        const y = mid - A * Math.sin(2 * Math.PI * x) * Math.cos(t);
+        px === 0 ? ctx.moveTo(padX + px, y) : ctx.lineTo(padX + px, y);
+      }
+    } else {
+      // invalid: half wavelength but offset so right end is antinode
+      for (let px = 0; px <= span; px++) {
+        const x = px / span;
+        const y = mid - A * Math.sin(0.5 * Math.PI * x) * Math.cos(t);
+        px === 0 ? ctx.moveTo(padX + px, y) : ctx.lineTo(padX + px, y);
+      }
+    }
+    ctx.stroke();
+
+    // mark required boundary
+    ctx.fillStyle = c.node;
+    ctx.beginPath(); ctx.arc(padX, mid, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = mode === 'valid' ? c.node : c.red;
+    ctx.beginPath(); ctx.arc(padX + span, mid, 6, 0, Math.PI * 2); ctx.fill();
+
+    if (mode === 'invalid') {
+      ctx.fillStyle = c.red;
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('boundary violated — string is fixed but trying to move', W/2, 24);
+    }
+    t += 0.07;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// =====================================================================
+// VISUAL 7 — Frequency calculator (Worked Example 16.7)
+// =====================================================================
+(() => {
+  const lSlider = document.getElementById('v7L');
+  const mSlider = document.getElementById('v7M');
+  const muSlider = document.getElementById('v7Mu');
+  const lLabel = document.getElementById('v7LLabel');
+  const mLabel = document.getElementById('v7MLabel');
+  const muLabel = document.getElementById('v7MuLabel');
+  const ftEl = document.getElementById('v7FT');
+  const speedEl = document.getElementById('v7Speed');
+  const selEl = document.getElementById('v7Sel');
+  const tbody = document.querySelector('#v7Table tbody');
+  const canvas = document.getElementById('v7Canvas');
+  registerCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+
+  let nSel = 1, t = 0;
+  const modeNames = ['', 'Fundamental', '1st overtone (2nd)', '2nd overtone (3rd)', '3rd overtone (4th)', '4th overtone (5th)'];
+
+  function compute() {
+    const L = parseFloat(lSlider.value) / 100;
+    const m = parseFloat(mSlider.value) / 10;
+    const mu = parseFloat(muSlider.value) / 1000;
+    const FT = m * 9.8;
+    const v = Math.sqrt(FT / mu);
+    const f1 = v / (2 * L);
+    return { L, m, mu, FT, v, f1 };
+  }
+  function update() {
+    const { L, m, mu, FT, v, f1 } = compute();
+    lLabel.textContent = L.toFixed(2);
+    mLabel.textContent = m.toFixed(1);
+    muLabel.textContent = mu.toFixed(3);
+    ftEl.textContent = FT.toFixed(2) + ' N';
+    speedEl.textContent = v.toFixed(1) + ' m/s';
+    selEl.textContent = 'n = ' + nSel;
+
+    let html = '';
+    for (let n = 1; n <= 5; n++) {
+      const lambda = 2 * L / n;
+      const f = n * f1;
+      html += `<tr data-n="${n}" class="${n === nSel ? 'active' : ''}">
+        <td>${n}</td>
+        <td class="num">${lambda.toFixed(3)}</td>
+        <td class="num">${f.toFixed(2)}</td>
+        <td>${modeNames[n]}</td></tr>`;
+    }
+    tbody.innerHTML = html;
+    tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => {
+      nSel = parseInt(tr.dataset.n); update();
+    }));
+  }
+  [lSlider, mSlider, muSlider].forEach(s => s.addEventListener('input', update));
+  update();
+
+  function draw() {
+    const c = COLORS();
+    const W = canvas._w, H = canvas._h, mid = H / 2;
+    ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+    const padX = 24, span = W - 2 * padX;
+    // walls
+    ctx.fillStyle = c.textDim;
+    ctx.fillRect(10, mid - 30, 6, 60);
+    ctx.fillRect(W - 16, mid - 30, 6, 60);
+    // wave
+    ctx.beginPath();
+    ctx.strokeStyle = c.wave; ctx.lineWidth = 2.5;
+    const A = 50;
+    for (let px = 0; px <= span; px++) {
+      const x = px / span;
+      const y = mid - A * Math.sin(nSel * Math.PI * x) * Math.cos(t);
+      px === 0 ? ctx.moveTo(padX + px, y) : ctx.lineTo(padX + px, y);
+    }
+    ctx.stroke();
+    for (let k = 0; k <= nSel; k++) {
+      const x = padX + (k / nSel) * span;
+      ctx.beginPath(); ctx.fillStyle = c.node;
+      ctx.arc(x, mid, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let k = 0; k < nSel; k++) {
+      const x = padX + ((k + 0.5) / nSel) * span;
+      ctx.beginPath(); ctx.fillStyle = c.antinode;
+      ctx.arc(x, mid, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    t += 0.05;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// =====================================================================
+// VISUAL 8 — Resonance
+// =====================================================================
+(() => {
+  const spec = document.getElementById('v8Spectrum');
+  const wave = document.getElementById('v8Wave');
+  registerCanvas(spec); registerCanvas(wave);
+  const sctx = spec.getContext('2d');
+  const wctx = wave.getContext('2d');
+  const fLabel = document.getElementById('v8FLabel');
+  const ampLabel = document.getElementById('v8AmpLabel');
+  const stateEl = document.getElementById('v8State');
+
+  const f1 = 60;
+  const peaks = [f1, 2*f1, 3*f1, 4*f1];
+  const fMin = 0, fMax = 5 * f1;
+  let driveF = 95, t = 0, dragging = false;
+
+  function freqToX(f, W) {
+    return 30 + (f - fMin) / (fMax - fMin) * (W - 60);
+  }
+  function xToFreq(x, W) {
+    return fMin + (x - 30) / (W - 60) * (fMax - fMin);
+  }
+  function response(f) {
+    let amp = 0;
+    peaks.forEach(p => {
+      const dq = (f - p) / (p * 0.04);
+      amp = Math.max(amp, 1 / (1 + dq * dq));
+    });
+    return amp; // 0..1
+  }
+
+  function pickFromEvent(e) {
+    const rect = spec.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    driveF = Math.max(fMin, Math.min(fMax, xToFreq(x, spec._w)));
+  }
+  spec.addEventListener('mousedown', e => { dragging = true; pickFromEvent(e); });
+  window.addEventListener('mouseup', () => dragging = false);
+  window.addEventListener('mousemove', e => { if (dragging) pickFromEvent(e); });
+  spec.addEventListener('touchstart', e => { dragging = true; pickFromEvent(e); }, {passive:true});
+  spec.addEventListener('touchmove', e => { if (dragging) pickFromEvent(e); }, {passive:true});
+  spec.addEventListener('touchend', () => dragging = false);
+
+  function draw() {
+    const c = COLORS();
+    const W = spec._w, H = spec._h;
+    sctx.fillStyle = c.bg; sctx.fillRect(0, 0, W, H);
+    sctx.strokeStyle = c.mid; sctx.lineWidth = 0.5;
+    sctx.beginPath(); sctx.moveTo(30, H - 24); sctx.lineTo(W - 30, H - 24); sctx.stroke();
+    // axis labels
+    sctx.fillStyle = c.textDim; sctx.font = '11px sans-serif'; sctx.textAlign = 'center';
+    sctx.fillText('frequency (Hz)', W / 2, H - 6);
+    // resonance curve
+    sctx.beginPath();
+    sctx.strokeStyle = c.wave; sctx.lineWidth = 1.5;
+    for (let px = 0; px <= W - 60; px++) {
+      const f = fMin + px / (W - 60) * (fMax - fMin);
+      const r = response(f);
+      const x = 30 + px;
+      const y = H - 24 - r * (H - 60);
+      px === 0 ? sctx.moveTo(x, y) : sctx.lineTo(x, y);
+    }
+    sctx.stroke();
+    // peak labels
+    peaks.forEach((p, i) => {
+      const x = freqToX(p, W);
+      sctx.fillStyle = c.text; sctx.font = '11px sans-serif'; sctx.textAlign = 'center';
+      sctx.fillText((i+1) + 'f₁', x, H - 24 - (H - 60) - 4);
+    });
+    // marker
+    const mx = freqToX(driveF, W);
+    sctx.strokeStyle = c.red; sctx.lineWidth = 2;
+    sctx.beginPath(); sctx.moveTo(mx, 14); sctx.lineTo(mx, H - 24); sctx.stroke();
+    sctx.fillStyle = c.red;
+    sctx.beginPath(); sctx.arc(mx, 14, 5, 0, Math.PI * 2); sctx.fill();
+    sctx.fillStyle = c.text; sctx.font = '11px sans-serif';
+    sctx.textAlign = 'left';
+    sctx.fillText('drive', mx + 8, 18);
+
+    // wave below
+    const r = response(driveF);
+    const WW = wave._w, WH = wave._h, mid = WH / 2;
+    wctx.fillStyle = c.bg; wctx.fillRect(0, 0, WW, WH);
+    wctx.strokeStyle = c.mid; wctx.lineWidth = 0.5;
+    wctx.beginPath(); wctx.moveTo(20, mid); wctx.lineTo(WW - 20, mid); wctx.stroke();
+    const padX = 24, span = WW - 2 * padX;
+    // pick nearest mode for shape
+    let nearestN = 1, bestD = Infinity;
+    peaks.forEach((p, i) => { const d = Math.abs(p - driveF); if (d < bestD) { bestD = d; nearestN = i + 1; } });
+    const A = 70 * r * r + 4; // strongly amplified at resonance
+    const choppy = (1 - r); // away from peak: messy
+    wctx.beginPath();
+    wctx.strokeStyle = r > 0.5 ? c.wave : c.textDim;
+    wctx.lineWidth = 2 + r * 1.5;
+    for (let px = 0; px <= span; px++) {
+      const x = px / span;
+      const clean = A * Math.sin(nearestN * Math.PI * x) * Math.cos(t);
+      const noise = choppy * 18 * Math.sin(13.7 * x + t * 3.3) * Math.sin(7.1 * x - t * 2);
+      const y = mid - (clean + noise);
+      px === 0 ? wctx.moveTo(padX + px, y) : wctx.lineTo(padX + px, y);
+    }
+    wctx.stroke();
+
+    fLabel.textContent = driveF.toFixed(0);
+    ampLabel.textContent = (r * 100).toFixed(0) + '%';
+    stateEl.textContent = r > 0.85 ? 'at resonance' : (r > 0.4 ? 'near resonance' : 'off-resonance');
+    stateEl.style.background = r > 0.85 ? c.wave : (r > 0.4 ? c.antinode : '');
+    stateEl.style.color = r > 0.4 ? '#fff' : '';
+
+    t += 0.07;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// =====================================================================
+// VISUAL 9 — Wavelength measurement methods
+// =====================================================================
+(() => {
+  const canvas = document.getElementById('v9Canvas');
+  registerCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  const aBtn = document.getElementById('v9MethodA');
+  const bBtn = document.getElementById('v9MethodB');
+  const bothBtn = document.getElementById('v9Both');
+  let showA = true, showB = true;
+
+  function setMode(a, b, both) {
+    showA = a; showB = b;
+    aBtn.classList.toggle('active', a && !both);
+    bBtn.classList.toggle('active', b && !both);
+    bothBtn.classList.toggle('active', both);
+  }
+  aBtn.addEventListener('click', () => setMode(true, false, false));
+  bBtn.addEventListener('click', () => setMode(false, true, false));
+  bothBtn.addEventListener('click', () => setMode(true, true, true));
+
+  function draw() {
+    const c = COLORS();
+    const W = canvas._w, H = canvas._h, mid = H / 2;
+    ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+    const padX = 30, span = W - 2 * padX;
+    // axis
+    ctx.strokeStyle = c.mid; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.moveTo(padX, mid); ctx.lineTo(padX + span, mid); ctx.stroke();
+    // wave
+    const k = 4 * Math.PI / span; // 2 wavelengths across
+    const A = 50;
+    ctx.beginPath();
+    ctx.strokeStyle = c.wave; ctx.lineWidth = 2.5;
+    for (let px = 0; px <= span; px++) {
+      const y = mid - A * Math.sin(k * px);
+      px === 0 ? ctx.moveTo(padX + px, y) : ctx.lineTo(padX + px, y);
+    }
+    ctx.stroke();
+    const lambdaPx = 2 * Math.PI / k;
+
+    // method A: zero crossings with positive slope
+    if (showA) {
+      // zero-crossing positive slope at sin = 0, cos > 0 → kx = 0, 2π → px = 0, lambdaPx
+      const x1 = padX + 0, x2 = padX + lambdaPx;
+      ctx.strokeStyle = c.blue; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.setLineDash([4,3]);
+      ctx.moveTo(x1, mid - 80); ctx.lineTo(x1, mid + 60);
+      ctx.moveTo(x2, mid - 80); ctx.lineTo(x2, mid + 60);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // bracket
+      ctx.strokeStyle = c.blue; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, mid + 70); ctx.lineTo(x2, mid + 70); ctx.stroke();
+      ctx.fillStyle = c.blue; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Method A — λ = ' + (lambdaPx).toFixed(0) + 'px', (x1 + x2) / 2, mid + 84);
+      // marker dots
+      ctx.beginPath(); ctx.fillStyle = c.blue;
+      ctx.arc(x1, mid, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x2, mid, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    // method B: between crests
+    if (showB) {
+      // crest where sin = 1 → kx = π/2 → px = lambdaPx/4. next crest at lambdaPx/4 + lambdaPx
+      const x1 = padX + lambdaPx / 4, x2 = padX + lambdaPx / 4 + lambdaPx;
+      ctx.strokeStyle = c.red; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.setLineDash([4,3]);
+      ctx.moveTo(x1, mid - A - 30); ctx.lineTo(x1, mid + 30);
+      ctx.moveTo(x2, mid - A - 30); ctx.lineTo(x2, mid + 30);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x1, mid - A - 40); ctx.lineTo(x2, mid - A - 40); ctx.stroke();
+      ctx.fillStyle = c.red; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Method B — λ = ' + (lambdaPx).toFixed(0) + 'px', (x1 + x2) / 2, mid - A - 48);
+      ctx.beginPath(); ctx.fillStyle = c.red;
+      ctx.arc(x1, mid - A, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x2, mid - A, 5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  draw();
+  window.addEventListener('resize', draw);
+  // redraw whenever buttons toggle
+  [aBtn, bBtn, bothBtn].forEach(b => b.addEventListener('click', draw));
+})();
 </script>
-
 </body>
 </html>
