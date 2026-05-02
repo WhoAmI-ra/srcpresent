@@ -191,12 +191,15 @@
     <label>Time (t/T):</label>
     <input type="range" id="v1Time" min="0" max="1000" value="0" step="1">
     <span class="num" id="v1TimeLabel">0.00</span>
+    <label style="margin-left:12px">Vibration Speed:</label>
+    <input type="range" id="v1Speed" min="0.5" max="4" value="1.5" step="0.1">
   </div>
-  <canvas id="v1Canvas" width="840" height="400"></canvas>
+  <canvas id="v1Canvas" width="840" height="520"></canvas>
   <div class="row" style="margin-top:8px;font-size:12.5px">
     <span><span class="pill blue">y₁</span> A sin(kx − ωt)</span>
     <span><span class="pill red">y₂</span> A sin(kx + ωt)</span>
     <span><span class="pill wave">y</span> 2A sin(kx) cos(ωt)</span>
+    <span><span class="pill" style="background:#888;color:white">Real</span> High-frequency envelope</span>
   </div>
   <div class="callout">
     At <strong>t = 0</strong> and <strong>t = T/2</strong> the two traveling waves align — the resultant has its maximum amplitude (constructive).
@@ -486,6 +489,7 @@ window.addEventListener('resize', () => {
   const ctx = canvas.getContext('2d');
   const toggle = document.getElementById('v1Toggle');
   const slider = document.getElementById('v1Time');
+  const speedSlider = document.getElementById('v1Speed');
   const label = document.getElementById('v1TimeLabel');
   let playing = true, t = 0;
   const k = 2 * Math.PI / 1.0; // wavelength = 1 (unitless x in [0..2])
@@ -528,10 +532,72 @@ window.addEventListener('resize', () => {
     const W = canvas._w, H = canvas._h;
     ctx.fillStyle = c.bg;
     ctx.fillRect(0, 0, W, H);
-    const lanes = [H * 0.18, H * 0.45, H * 0.78];
+    const lanes = [H * 0.15, H * 0.38, H * 0.61, H * 0.84];
     lane(lanes[0], c.blue, 'y₁ = A sin(kx − ωt)', (x) => Math.sin(k * x - w * t));
     lane(lanes[1], c.red, 'y₂ = A sin(kx + ωt)', (x) => Math.sin(k * x + w * t));
-    lane(lanes[2], c.wave, 'y = 2A sin(kx) cos(ωt) — resultant', (x) => 2 * Math.sin(k * x) * Math.cos(w * t));
+    lane(lanes[2], c.wave, 'y = 2A sin(kx) cos(ωt) — resultant (slow motion)', (x) => 2 * Math.sin(k * x) * Math.cos(w * t));
+    
+    // Lane 4: Real-world appearance (High-frequency vibration)
+    const yMid = lanes[3], A = 36;
+    ctx.strokeStyle = c.mid;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.moveTo(20, yMid); ctx.lineTo(W - 20, yMid); ctx.stroke();
+    ctx.fillStyle = c.textDim;
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Real-world appearance (High frequency)', 20, yMid - A - 8);
+
+    const left = 20, right = W - 20, span = right - left;
+    
+    // Draw envelope
+    ctx.strokeStyle = c.mid;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    for (let px = 0; px <= span; px++) {
+      const x = (px / span) * 2;
+      const y = yMid - A * (2 * Math.sin(k * x));
+      px === 0 ? ctx.moveTo(left + px, y) : ctx.lineTo(left + px, y);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (let px = 0; px <= span; px++) {
+      const x = (px / span) * 2;
+      const y = yMid - A * (-2 * Math.sin(k * x));
+      px === 0 ? ctx.moveTo(left + px, y) : ctx.lineTo(left + px, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw high-speed vibrating string
+    if (playing) {
+      const speedMult = parseFloat(speedSlider.value);
+      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = c.wave;
+      ctx.lineWidth = 1.5;
+      // Draw multiple instances to simulate blur
+      for (let i = 0; i < 3; i++) {
+        const tOffset = i * 0.05;
+        ctx.beginPath();
+        for (let px = 0; px <= span; px++) {
+          const x = (px / span) * 2;
+          const y = yMid - A * (2 * Math.sin(k * x) * Math.cos(w * 15 * speedMult * (t + tOffset)));
+          px === 0 ? ctx.moveTo(left + px, y) : ctx.lineTo(left + px, y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1.0;
+    } else {
+      ctx.strokeStyle = c.wave;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let px = 0; px <= span; px++) {
+        const x = (px / span) * 2;
+        const y = yMid - A * (2 * Math.sin(k * x) * Math.cos(w * t));
+        px === 0 ? ctx.moveTo(left + px, y) : ctx.lineTo(left + px, y);
+      }
+      ctx.stroke();
+    }
 
     // moment label
     const phase = (t % 1 + 1) % 1;
@@ -542,12 +608,12 @@ window.addEventListener('resize', () => {
       ctx.fillStyle = c.textDim;
       ctx.font = '12px sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(moment, W - 20, H * 0.78 - 50);
+      ctx.fillText(moment, W - 20, lanes[2] - 50);
     }
 
     // labelled tick marks at quarter periods on time axis indicator
     if (playing) {
-      t += 0.012;
+      t += 0.012 * parseFloat(speedSlider.value);
       slider.value = Math.round(((t % 1 + 1) % 1) * 1000);
     }
     label.textContent = ((t % 1 + 1) % 1).toFixed(2);
